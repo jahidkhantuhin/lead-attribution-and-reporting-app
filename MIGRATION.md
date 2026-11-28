@@ -691,3 +691,8 @@ Phase 4 remains open for client records and nested forms, location and user admi
 - Matched legacy comparison formatting for lead counts, call outcomes, channel days live, and channel cost per lead. This preserves numeric strings, explicit zero values, and the legacy NaN text for unavailable metrics.
 - Captured both builds' actual spreadsheet request bodies. The standard and month-comparison exports matched exactly across all four seeded rows. Organic exports also matched for the empty fixture. Populated organic exports and connected Drive writes remain unverified.
 - Nuxt 4 lint, formatting, strict type checking, and static generation passed.
+
+### Populated organic Client Performance exports
+
+- Replayed the same four synthetic locations as organic rows in both local builds. Chromium captured the actual spreadsheet requests after applying report filters. Both organic export modes matched exactly, including headings, values, styles, and workbook metadata.
+- No runtime code needed to change. Verification used local synthetic responses. Connected Drive uploads remain unverified.
