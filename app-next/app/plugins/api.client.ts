@@ -5,7 +5,7 @@ import { isLegacyAuthRoute, loginRedirect } from '../services/auth-routing'
 import { createShowcaseApi } from '../showcase/api'
 import { useSessionStore } from '../stores/session'
 
-export default defineNuxtPlugin(() => {
+export function setupApi() {
   const { public: config } = useRuntimeConfig()
   const router = useRouter()
   const session = useSessionStore()
@@ -25,4 +25,6 @@ export default defineNuxtPlugin(() => {
   const auth = createAuthService(api, showcase?.session)
 
   return { provide: { api, services: createServices(api), auth } }
-})
+}
+
+export default defineNuxtPlugin(() => setupApi())

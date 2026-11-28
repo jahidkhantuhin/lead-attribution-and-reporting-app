@@ -448,8 +448,8 @@ export const generateKPIReportHeaders = (type: 'month' | 'daily' = 'daily') => {
   }
 }
 
-export function groupKpiMonths(summary: KpiSummary) {
-  if (Array.isArray(summary)) return []
+export function groupKpiMonths(summary?: KpiSummary) {
+  if (!summary || Array.isArray(summary)) return []
   return Object.entries(summary).map(([year, months]) => ({
     year,
     rows: Object.values(months),

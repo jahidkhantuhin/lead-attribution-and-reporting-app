@@ -709,3 +709,10 @@ Phase 4 remains open for client records and nested forms, location and user admi
 - Nuxt 4 lint, formatting, strict type checking, and static generation passed. Legacy ESLint, Stylelint, TypeScript, all 14 Jest tests, and fresh showcase static generation passed. The local lint and test commands shared by the pre-push hook and quality workflow passed using the existing installs. Hosted CI remains unverified.
 - Connected-mode sign-in, OAuth exchange, session renewal, live writes, recording playback, and Drive exports require an authorized test backend. The connected OAuth screen remains unavailable while that contract is unresolved. These are carry-forward checks for connected deployment.
 - Phase 5 is the test migration.
+
+## Phase 5 — Test migration
+
+- Pinned Vitest 5.1.2 and its V8 coverage provider in app-next, with the Vue transform matching the installed Nuxt Vite builder. Run npm test for the fast gate and npm run test:coverage for the Vue coverage report from app-next.
+- Ported all 14 Jest cases to three Vitest suites. They exercise duration formatting through payment rows, KPI and showcase reporting contracts, and the Nuxt route guard and Axios 401 handling. The Nuxt type check includes the migrated tests. The Vitest filename pattern keeps the root Jest runner scoped to its existing suites.
+- Legacy Jest and modern Vitest each passed all 14 cases. Both reported 0% for the Vue component and page baseline because these suites exercise logic and contracts. Legacy vue-jest reported errors instrumenting some Vue files. Vitest produced the Vue coverage report successfully. The legacy config has no coverage threshold.
+- Nuxt 4 lint, formatting, strict type checking, and static generation passed. Chromium mounted the generated dashboard and KPI route with the API plugin. The legacy lint and test commands shared by the pre-push hook and quality workflow passed locally, as did legacy TypeScript and static generation. Hosted CI remains unverified.
