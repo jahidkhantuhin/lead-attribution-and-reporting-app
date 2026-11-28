@@ -1,5 +1,7 @@
 # LeadLens migration
 
+The Nuxt 4 cutover is at the repository root on `migrate/nuxt4-vue3`. Phases 0–8 cover discovery, characterization tests, the parallel scaffold, services and state, the UI port, the test migration, strict TypeScript, and the root cutover and handoff. Historical entries below refer to the earlier parallel layout. For the current setup, see the [README](README.md), [deployment checklist](#deployment-checklist), and [final handoff](#final-handoff).
+
 ## Phase 0 — Discovery
 
 Branch `migrate/nuxt4-vue3`. This checkpoint changes only this document. The legacy app remains at the repository root. The target configuration is `TEST_RUNNER=vitest` and `TARGET_TS=6`.
@@ -738,9 +740,56 @@ Phase 4 remains open for client records and nested forms, location and user admi
 
 ### Deployment checklist
 
-- Select Node 22.22.3 in the hosting dashboard and install with npm ci.
+- Select Node 26.13.0 in the hosting dashboard and install with `npm ci --include=dev --include=optional`.
 - Set SHOWCASE_MODE=true in a showcase build. Build with npm run generate and publish .output/public/.
 - Set SHOWCASE_MODE=false and BASE_URL_PRODUCTION for a connected production build. Confirm the external API's allowed origin, cookie and CSRF configuration, and connected auth contract in an authorized environment before enabling it.
 - Configure the host to serve directory index files. Use the generated 200.html for SPA fallback and 404.html for missing pages as supported by the host.
 - Check the Quality checks / quality status on GitHub after pushing. Confirm the hosting build and published output separately.
 - For a deployment rollback, rebuild the previous deployed revision with its original runtime and publish directory. The verified legacy main snapshot at cutover was a89353e9419ad3585f398f50e0c5e2c026f52395 and generated to dist/.
+
+## Phase 8 — Documentation
+
+### Final handoff
+
+| Area | Legacy | Root after cutover |
+| --- | --- | --- |
+| Build | Nuxt 2.15.2, Vue 2.6.12, Webpack 4 | Nuxt 4.7.0, Vue 3.5.46, Vite 8.4.0 |
+| UI and state | Vuetify 2.4.5, Vuex 3.6.2 | Vuetify 4.3.5, Pinia 4.1.0 |
+| API and charts | Axios 0.21.4 via Nuxt Axios, ApexCharts 3.39.0 | Axios 1.21.1, ApexCharts 8.9.2 with vue3-apexcharts 1.11.3 |
+| Compiler and tests | TypeScript 4.2.3, Jest 26.6.3 | TypeScript 6.0.3, Vitest 5.1.2 |
+| Runtime and publishing | Node 22 in CI, mixed npm/Yarn commands, dist/ | Node 22.22.3, npm lockfile, .output/public/ |
+
+Vue 2 uses of filters and framework-specific bindings were replaced with Vue 3 functions, composables, and explicit state and events. The reporting and record views share the Axios service path across showcase and connected modes. Showcase fixtures live in memory and reset on a full page load. Nuxt 4 produces a client-rendered static shell, so the hosting fallback determines whether unknown and unmaterialized dynamic URLs reach the app.
+
+### Automation parity after cutover
+
+| Legacy check | Root equivalent |
+| --- | --- |
+| Frozen npm install with legacy peer and lifecycle flags | `npm ci` with the root lockfile and `.nvmrc` pin |
+| ESLint for JS and Vue, standalone Stylelint | `npm run lint:js` includes TypeScript and Vue. `npm run lint:style` covers app styles and Vue files. |
+| Pre-push and CI lint and serial Jest | Both run `.githooks/pre-push` checks for lint, formatting, strict type checking, and serial Vitest. |
+| Optional Jest Vue coverage | `npm run test:coverage` reports Vue page and component coverage through V8. The 14 contract cases are preserved, with 0% measured Vue component and page coverage and no threshold. |
+| Legacy static generation | CI runs `npm run generate` in showcase mode and validates declared routes. |
+
+### Open items before connected deployment
+
+- Verify login, recovery, renewal, OAuth, permissions, live writes, playback, and Drive uploads against an authorized test backend. Connected Google sign-in remains unavailable while the exchange contract is unresolved.
+- Confirm the hosted `quality` check after pushing and apply the external settings in the [deployment checklist](#deployment-checklist).
+- Review the nine moderate npm audit entries recorded at cutover. The checked-in lockfile retains the tested Nuxt version.
+- Confirm the ApexCharts tier before commercial deployment or redistribution. Its Community tier is free for qualifying organizations below USD 2 million in annual revenue, operating budget, funding, or equivalent resources. The paid Commercial tier applies at or above that threshold. OEM terms can apply to customer distributions or hosted products where users can configure charts. [ApexCharts license options](https://apexcharts.com/license/) and [terms of use](https://apexcharts.com/legal/terms/).
+
+### Rollback
+
+1. Restore the last known-good frontend artifact or rebuild the previous deployed revision with its original Node version, environment, and build command. The verified legacy reference is `a89353e9419ad3585f398f50e0c5e2c026f52395`.
+2. Publish its original output directory and restore the matching host fallback. The legacy build publishes `dist/`. Nuxt 4 publishes `.output/public/`.
+3. Smoke-test the dashboard, a nested report link, and sign-in in the intended mode. Keep the frontend rollback distinct from backend state and credentials.
+
+### Final verification
+
+The clean install, shared pre-push and CI-equivalent checks, coverage run, and static generation passed locally on Node 22.22.3. All 14 Vitest cases passed in both test modes. All 12 local README targets resolve. The cutover browser scan covered 57 generated pages at desktop and mobile widths plus static fallback recovery.
+
+### Node 26 runtime alignment
+
+The active runtime pin is now Node 26.13.0. The package and lockfile use Node 26 types, and GitHub Actions reads the same pin from .nvmrc. CI explicitly installs development and optional dependencies so the lint resolver and test runner are available.
+
+Verified the workflow install command, tracked pre-push script, all 14 Vitest tests with and without coverage, strict type checking, and static generation locally on Windows with Node 26.13.0 and npm 12.2.1. Hosted CI remains unverified.

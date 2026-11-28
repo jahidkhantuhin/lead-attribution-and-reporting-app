@@ -36,15 +36,15 @@ Nuxt pages and Vuetify components use shared services and Pinia for records and 
 ## Engineering decisions
 
 - **Use an Axios adapter for the showcase.** The same UI and service paths consume API-shaped responses in both modes. This keeps the demo usable without a backend and lets it exercise the real report filters and record forms.
-- **Keep demo changes in memory.** The local adapter resets supported record changes and the synthetic session on refresh. This makes each fresh visit start from the same fixtures.
+- **Keep demo changes in memory.** The local adapter resets supported record changes and the synthetic session on a full page load. This makes each fresh visit start from the same fixtures.
 - **Delegate connected auth and persistence to the backend.** The Nuxt 4 session service and Pinia handle frontend session state. The external API owns session validation, authorization, and durable writes. The repository contains the frontend only.
 
 ## Getting started
 
-Use Node.js 22.22.3, pinned in [.nvmrc](.nvmrc). Run these commands from the repository root.
+Use Node.js 26.13.0, pinned in [.nvmrc](.nvmrc). Run these commands from the repository root.
 
 ```bash
-npm ci
+npm ci --include=dev --include=optional
 npm run dev
 ```
 
@@ -101,7 +101,7 @@ The [Quality checks workflow](.github/workflows/quality.yml) runs lint, formatti
 
 ### Pre-push hook
 
-`npm ci` prepares the app and installs the tracked hook for local Git clones that have no custom hooks path. If you manage hooks manually, use `git config --local core.hooksPath .githooks` to enable this repository’s hook. The hook runs lint, formatting, type checking, and tests.
+`npm ci` prepares the app and installs the tracked hook for local Git clones that have no custom hooks path. If you manage hooks manually, use `git config --local core.hooksPath .githooks` to enable this repository’s hook. The hook reports the Node version it uses and runs lint, formatting, type checking, and tests. If Vitest or a native binding is missing, rerun the install command above and let it finish before pushing.
 
 ## Known limitations
 
@@ -113,7 +113,7 @@ The [Quality checks workflow](.github/workflows/quality.yml) runs lint, formatti
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE). ApexCharts has separate Community, Commercial, and redistribution terms. Review the applicable tier before commercial deployment or distribution. [ApexCharts licensing](https://apexcharts.com/license/)
 
 ## Author
 
