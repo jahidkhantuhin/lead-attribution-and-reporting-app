@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import"./BoIGozAS.js";import{Ir as e,Nr as t,Yr as n,_r as r,gr as i,oi as a}from"#entry";var o=e({__name:`data-mining`,async setup(e){let o,s,c=r();return[o,s]=a(()=>i({path:`/reports/statistics`,query:c.query},{replace:!0})),await o,s(),(e,r)=>(n(),t(`div`,null,`redirecting...`))}});export{o as default};

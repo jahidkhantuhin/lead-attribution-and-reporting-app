@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{Ir as e,Yr as t,a as n,cr as r,jr as i}from"#entry";import{a}from"./B0MNGwNe.js";var o=e({__name:`404`,setup(e){return r({title:`Page not found`}),a().setPageHeading({pageTitle:`Page not found`,breadcrumbs:[]}),(e,r)=>(t(),i(n))}});export{o as default};
