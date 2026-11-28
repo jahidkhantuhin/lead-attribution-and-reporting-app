@@ -716,3 +716,9 @@ Phase 4 remains open for client records and nested forms, location and user admi
 - Ported all 14 Jest cases to three Vitest suites. They exercise duration formatting through payment rows, KPI and showcase reporting contracts, and the Nuxt route guard and Axios 401 handling. The Nuxt type check includes the migrated tests. The Vitest filename pattern keeps the root Jest runner scoped to its existing suites.
 - Legacy Jest and modern Vitest each passed all 14 cases. Both reported 0% for the Vue component and page baseline because these suites exercise logic and contracts. Legacy vue-jest reported errors instrumenting some Vue files. Vitest produced the Vue coverage report successfully. The legacy config has no coverage threshold.
 - Nuxt 4 lint, formatting, strict type checking, and static generation passed. Chromium mounted the generated dashboard and KPI route with the API plugin. The legacy lint and test commands shared by the pre-push hook and quality workflow passed locally, as did legacy TypeScript and static generation. Hosted CI remains unverified.
+
+## Phase 6 — Strict TypeScript checkpoint
+
+- Retained the existing TypeScript 6.0.3 pin and vue-tsc 3.3.14. The installed versions match the Nuxt 4 manifest and lockfile. Nuxt's generated app, server, shared, and Node configurations all enable strict mode. The app configuration includes the migrated Vitest suites.
+- The strict Nuxt type check passed with the existing settings. No compiler or runtime source changes were needed. Phase 7 covers cutover, automation, and deployment readiness.
+- Nuxt 4 lint, formatting, type checking, all 14 Vitest cases, and static generation passed. Legacy lint, TypeScript, all 14 Jest cases, and static generation passed. The legacy hook and workflow lint/test commands were replayed locally with their shared failure handling. Hosted CI was outside this check.
