@@ -163,11 +163,7 @@ export function createShowcaseApi() {
     return row
   }
 
-  function resolve(config: Request) {
-    const url = new URL(
-      config.url || '',
-      config.baseURL || 'https://showcase.example.test',
-    )
+  function resolve(config: Request, url: URL) {
     const path = url.pathname.split('/').filter(Boolean)
     const [resource = '', id, action] = path
     const query: Row = {}
@@ -180,7 +176,6 @@ export function createShowcaseApi() {
     const collection = collections[resource]
     const row = collection && find(resource, id)
 
-    if (url.hostname === 'api.ipify.org') return { ip: '192.0.2.42' }
     if (
       resource === 'sanctum' ||
       ['login', 'logout', 'reset', 'password-reset'].includes(resource)
@@ -438,8 +433,12 @@ export function createShowcaseApi() {
   }
 
   const adapter: AxiosAdapter = async (config) => {
-    const value = resolve(config)
-    const ipLookup = config.baseURL?.includes('api.ipify.org')
+    const url = new URL(
+      config.url || '',
+      config.baseURL || 'https://showcase.example.test',
+    )
+    const ipLookup = url.hostname === 'api.ipify.org'
+    const value = ipLookup ? { ip: '192.0.2.42' } : resolve(config, url)
     const response = {
       config,
       status: value === undefined ? 404 : 200,

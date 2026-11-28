@@ -14,6 +14,15 @@ function client() {
 }
 
 describe('showcase reporting and API contract', () => {
+  it('returns the same unwrapped showcase IP for base and absolute URLs', async () => {
+    const http = client()
+    const url = 'https://api.ipify.org/?format=json'
+    expect((await http.get('', { baseURL: url })).data).toEqual({
+      ip: '192.0.2.42',
+    })
+    expect((await http.get(url)).data).toEqual({ ip: '192.0.2.42' })
+  })
+
   it('builds daily KPI rows for both date boundaries and the chosen location', async () => {
     const { data } = await createServices(client()).reports.kpi({
       ...period,
