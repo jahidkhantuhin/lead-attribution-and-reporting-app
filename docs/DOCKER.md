@@ -1,6 +1,6 @@
 # LeadLens Docker plan
 
-Phases 0–1 planning draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
+Phases 0–2 working draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
 
 ## Node and npm
 
@@ -10,7 +10,7 @@ The checkout pins Node.js 26.13.1 in `.nvmrc`. The manifest and lockfile declare
 
 Node 26 entered LTS on October 28, 2026, enters maintenance on October 20, 2027, and reaches end of life on April 30, 2029. Node 26.13.1 meets the locked Nuxt and toolchain engine ranges and includes security fixes after the Phase 0 baseline. [Official release schedule](https://github.com/nodejs/Release/blob/main/schedule.json) · [Node 26.13.1 release notes](https://nodejs.org/en/blog/release/v26.13.1)
 
-Use Debian slim for Node-based stages. The lockfile includes platform-specific binaries for Rolldown, Rollup, Lightning CSS, and the ESLint resolver. It provides both glibc and musl variants. Debian slim provides the glibc path for the first Linux verification. Use a versioned unprivileged Nginx image for the static production stage. Confirm both exact registry tags before creating the Dockerfile. [Official Node image](https://hub.docker.com/_/node) · [Unprivileged Nginx images](https://github.com/nginx/docker-nginx-unprivileged)
+The Dockerfile uses `node:26.13.1-bookworm-slim` for Node-based stages and `ghcr.io/nginx/nginx-unprivileged:1.31.8-alpine` for static serving. Both tags were checked against their public registries. The lockfile includes platform-specific binaries for Rolldown, Rollup, Lightning CSS, and the ESLint resolver. Debian slim uses the glibc variants. The Nginx stage has no Node dependencies. [Official Node image](https://hub.docker.com/_/node) · [Unprivileged Nginx images](https://github.com/nginx/docker-nginx-unprivileged)
 
 ## Static output and routing
 
@@ -28,7 +28,7 @@ Use Debian slim for Node-based stages. The lockfile includes platform-specific b
 
 Nuxt resolves these values into public runtime config during generation. The static image must be rebuilt to change mode or its API base URL. In development, restart the Nuxt process after changing its environment. An API address used in the browser must be reachable from the browser, and its CORS and cookie configuration must support the UI origin. A container reaching a host service may use `host.docker.internal` where supported. Keep `.env` and related files outside the image build context. Public build values must contain no credentials.
 
-## Planned stages and ports
+## Stages and ports
 
 | Stage or service         | Plan                                                                                                                                                                                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,13 +39,21 @@ Nuxt resolves these values into public runtime config during generation. The sta
 
 Plain `docker compose up` should start `web` in showcase mode with an optional environment file. The `dev` profile will provide the live-reload workflow. CI will continue running directly on its GitHub runner.
 
+The `deps` stage temporarily removes the app's source-dependent `prepare` script from its copy of the manifest before installing. The `dev` and `build` stages copy the original manifest back. Nuxt prepares the app when development or generation starts.
+
+For a connected static build, pass `SHOWCASE_MODE=false` and a public `BASE_URL_PRODUCTION` to the build stage. Nginx serves the generated site from `/srv/leadlens`. It revalidates HTML and build metadata, caches hashed assets, and exposes `/healthz`.
+
 ## Verification and remaining decisions
 
 - A clean lockfile install passed in an isolated Windows checkout using Node 26.13.0 and npm 12.2.1. The exact pre-push script used by CI passed ESLint, Stylelint, Prettier, Nuxt type checking, and all 15 Vitest tests. Static showcase generation passed and wrote 57 directory indexes plus the `200.html` and `404.html` fallbacks. The Lead Attribution route was confirmed in the output.
 - Phase 1 repeated the clean install, pre-push script, and showcase generation on Node 26.13.1 with its bundled npm 11.20.0. All checks passed, including 15 Vitest tests. The build again produced 57 directory indexes and both fallbacks.
 - npm reported nine moderate advisories and an esbuild postinstall policy warning. The quality checks and generation completed with those warnings. Hosted GitHub Actions and the connected API remain unverified.
-- The Windows host has Docker CLI 29.9.2 and Compose 5.6.1. The Docker engine was unreachable during discovery. Container builds, health checks, routing, hot reload, and image sizes are **NOT VERIFIED**.
-- Check the npm version bundled in the chosen Node image and exercise the lockfile and native bindings on Linux.
+- The Windows host has Docker CLI and Linux engine 29.9.2 and Compose 5.6.1. Access to the Docker Desktop named pipe was verified in Phase 2.
+- Phase 2 built the development, build, and production targets. BuildKit's Dockerfile check and `nginx -t` passed. The running production image served the dashboard, a pre-generated report, the client fallback, and a hashed asset. A missing asset returned HTTP 404. HTTP checks confirmed the showcase config, health endpoint, cache headers, security headers, and gzip.
+- The development server responded over HTTP. Development and production ran as UIDs 1000 and 101. Image history and filesystem checks found no project dotenv files.
+- A clean Linux install, the exact pre-push script, and static generation passed on Node 26.13.1 and npm 11.20.0. The hook passed all 15 tests.
+- Docker reported image sizes of 973 MB for `dev`, 1,014 MB for `build`, and 94 MB for `prod` on Linux amd64.
+- Hadolint was unavailable. Compose Watch, hosted CI, and connected API behavior remain unverified.
 - Proposed for later approval: `engine-strict=true` in a project `.npmrc`. It enforces the engine range during install and can block contributors until they select a compatible Node version.
-- No existing Dockerfile, Compose file, Nginx configuration, or Docker ignore file was found. No application source changes are needed for the initial Docker setup.
+- Compose and its file-watching setup are the next phase.
 - A Node runtime image for future server-side features, Docker-based CI, a Playwright container, Kubernetes, Helm, dev containers, multi-architecture builds, signing, registries, and extra services are outside this plan.
