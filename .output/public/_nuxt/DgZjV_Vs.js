@@ -1,2 +1,0 @@
-//# allFunctionsCalledOnLoad
-import"./BoIGozAS.js";import{Ir as e,Yr as t,jr as n}from"#entry";import{t as r}from"./B6QlEkFY.js";var i=e({__name:`add`,setup(e){return(e,i)=>(t(),n(r,{kind:`locations`}))}});export{i as default};

@@ -1,1 +1,0 @@
-import{$n as e,ar as t,gr as n,hr as r,rr as i,yr as a}from"#entry";var o=r(async r=>{let o=e();if(!o.isAuthenticated){try{let e=await a().$auth.fetchUser();if(e){o.setUser(e);return}}catch(e){if(!t(e)||e.response?.status!==401)throw e}return n(i(r.fullPath))}});export{o as default};
