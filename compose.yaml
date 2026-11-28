@@ -1,0 +1,71 @@
+services:
+  web:
+    build:
+      context: .
+      target: prod
+      args:
+        SHOWCASE_MODE: ${SHOWCASE_MODE:-true}
+        BASE_URL_PRODUCTION: ${BASE_URL_PRODUCTION:-}
+    ports:
+      - '127.0.0.1:${HOST_PORT_WEB:-8080}:8080'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-q',
+          '-O',
+          '/dev/null',
+          'http://127.0.0.1:8080/healthz',
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: dev
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SHOWCASE_MODE: ${SHOWCASE_MODE:-true}
+      BASE_URL_DEVELOPMENT: ${BASE_URL_DEVELOPMENT:-}
+    ports:
+      - '127.0.0.1:${HOST_PORT_DEV:-3000}:3000'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/').then(response => { if (!response.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    develop:
+      watch:
+        - action: sync
+          path: ./app
+          target: /app/app
+          initial_sync: true
+          ignore:
+            - node_modules/
+        - action: sync
+          path: ./public
+          target: /app/public
+          initial_sync: true
+        - action: sync+restart
+          path: ./nuxt.config.ts
+          target: /app/nuxt.config.ts
+        - action: sync+restart
+          path: ./tsconfig.json
+          target: /app/tsconfig.json
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./package-lock.json
+        - action: rebuild
+          path: ./Dockerfile
