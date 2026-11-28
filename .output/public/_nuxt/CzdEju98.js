@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+function e(e){return e.replaceAll(`_`,` `)}function t(e,t){let n=e.client,r=n&&typeof n==`object`&&`id`in n?n.id:void 0,i=e.client_id??r;return typeof i==`string`||typeof i==`number`?String(i)===t:e.client_id!==null}export{e as n,t};

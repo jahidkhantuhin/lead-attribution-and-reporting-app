@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+function e(e){return typeof e.role==`string`?[e.role]:e.role?.map(({name:e})=>e)??[]}function t(t,n){return!e(t).includes(`admin`)||!!n?.includes(`super admin`)}function n(e){return e.length>=8&&/[a-z]/.test(e)&&/[A-Z]/.test(e)&&/\d/.test(e)&&/[^A-Za-z0-9]/.test(e)||`Use at least eight characters with uppercase, lowercase, a number, and a special character.`}export{e as n,n as r,t};

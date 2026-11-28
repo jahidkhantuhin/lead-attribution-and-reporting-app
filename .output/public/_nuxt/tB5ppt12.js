@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import"./BoIGozAS.js";import{Ir as e,Yr as t,cr as n,jr as r}from"#entry";import{a as i,t as a}from"./B0MNGwNe.js";import{t as o}from"./DvIeNB1b.js";var s=e({__name:`index`,setup(e){return n({title:a.reports}),i().setPageHeading({pageTitle:a.reports,breadcrumbs:[{text:`Dashboard`,to:`/`},{text:a.reports,to:``,disabled:!0}]}),(e,n)=>(t(),r(o,{class:`workspace-report-hub`}))}});export{s as default};

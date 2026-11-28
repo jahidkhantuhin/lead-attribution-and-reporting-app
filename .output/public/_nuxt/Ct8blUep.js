@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{Ar as e,Ei as t,Er as n,Ir as r,Nr as i,Yr as a,Zr as o,nt as s}from"#entry";var c={class:`record-facts`},l=Object.assign(s(r({__name:`RecordFacts`,props:{fields:{}},setup(r){return(s,l)=>(a(),i(`dl`,c,[(a(!0),i(n,null,o(r.fields,n=>(a(),i(`div`,{key:n.label},[e(`dt`,null,t(n.label),1),e(`dd`,null,t(n.value===``?`—`:n.value??`—`),1)]))),128))]))}}),[[`__scopeId`,`data-v-8e2fe886`]]),{__name:`RecordsRecordFacts`});export{l as t};
