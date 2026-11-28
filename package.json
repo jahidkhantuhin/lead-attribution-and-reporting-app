@@ -15,7 +15,7 @@
     "generate": "nuxt generate",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "lint:js": "eslint .",
+    "lint:js": "node scripts/lint-js.mjs",
     "lint:style": "stylelint \"app/**/*.{vue,css}\""
   },
   "dependencies": {
