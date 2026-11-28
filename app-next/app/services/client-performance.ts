@@ -110,7 +110,14 @@ const rawComparisonMetrics = new Set([
   'adword_cpl',
   'facebook_cpl',
 ])
-const roundedChannelMetrics = new Set(['adword_cpl', 'facebook_cpl'])
+const locationBudgets = new Set(['adwords_budget', 'facebook_budget'])
+const roundedComparisonMetrics = new Set([
+  'adword_cpl',
+  'facebook_cpl',
+  'total_adwords_cost',
+  'total_aggregate_cost',
+  ...locationBudgets,
+])
 
 export function comparisonPerformance(
   reference: PerformanceRow,
@@ -137,19 +144,19 @@ export function comparisonPerformance(
     value: ReturnType<typeof standardPerformance>,
     key: string,
   ): unknown =>
-    key === 'monthly_fee' ||
-    key === 'adwords_budget' ||
-    key === 'facebook_budget'
-      ? value.location[key]
-      : (value as Fields)[key]
+    key === 'monthly_fee' ? value.location[key] : (value as Fields)[key]
 
   for (const key of metrics) {
-    if (rawComparisonMetrics.has(key)) {
+    if (rawComparisonMetrics.has(key) || roundedComparisonMetrics.has(key)) {
       const fieldKey = key === 'facebook_days_live' ? 'fb_days_live' : key
-      const a = Number(reference[fieldKey])
-      const b = Number(comparison[fieldKey])
+      const source = (period: PerformanceRow) =>
+        locationBudgets.has(key)
+          ? field(period.location, key)
+          : period[fieldKey]
+      const a = Number(source(reference))
+      const b = Number(source(comparison))
       const format = (value: number) =>
-        roundedChannelMetrics.has(key) ? value.toFixed(0) : String(value)
+        roundedComparisonMetrics.has(key) ? value.toFixed(0) : String(value)
       const missingLeads =
         key === 'total_leads' && (!reference[fieldKey] || !comparison[fieldKey])
       const diff = missingLeads ? 0 : a - b

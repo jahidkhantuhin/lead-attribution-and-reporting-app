@@ -696,3 +696,8 @@ Phase 4 remains open for client records and nested forms, location and user admi
 
 - Replayed the same four synthetic locations as organic rows in both local builds. Chromium captured the actual spreadsheet requests after applying report filters. Both organic export modes matched exactly, including headings, values, styles, and workbook metadata.
 - No runtime code needed to change. Verification used local synthetic responses. Connected Drive uploads remain unverified.
+
+### Client Performance comparison rounding
+
+- Matched legacy rounding for Google Ads spend, aggregate spend, and Google Ads and Facebook budgets. Comparison changes use the underlying values before display rounding.
+- Chromium compared the complete export request bodies for four synthetic rows with fractional costs and budgets. Both payloads matched exactly. Nuxt 4 lint, formatting, strict type checking, and static generation passed. Connected Drive uploads remain unverified.
