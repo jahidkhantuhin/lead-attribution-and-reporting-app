@@ -740,7 +740,7 @@ Phase 4 remains open for client records and nested forms, location and user admi
 
 ### Deployment checklist
 
-- Select Node 26.13.0 in the hosting dashboard and install with `npm ci --include=dev --include=optional`.
+- Select the Node version in [.nvmrc](.nvmrc) in the hosting dashboard and install with `npm ci --include=dev --include=optional`.
 - Set SHOWCASE_MODE=true in a showcase build. Build with npm run generate and publish .output/public/.
 - Set SHOWCASE_MODE=false and BASE_URL_PRODUCTION for a connected production build. Confirm the external API's allowed origin, cookie and CSRF configuration, and connected auth contract in an authorized environment before enabling it.
 - Configure the host to serve directory index files. Use the generated 200.html for SPA fallback and 404.html for missing pages as supported by the host.
@@ -790,6 +790,6 @@ The clean install, shared pre-push and CI-equivalent checks, coverage run, and s
 
 ### Node 26 runtime alignment
 
-The active runtime pin is now Node 26.13.0. The package and lockfile use Node 26 types, and GitHub Actions reads the same pin from .nvmrc. CI explicitly installs development and optional dependencies so the lint resolver and test runner are available.
+This migration checkpoint pinned Node 26.13.0. The current pin lives in [.nvmrc](.nvmrc), which GitHub Actions also reads. The package and lockfile use Node 26 types. CI explicitly installs development and optional dependencies so the lint resolver and test runner are available.
 
 Verified the workflow install command, tracked pre-push script, all 14 Vitest tests with and without coverage, strict type checking, and static generation locally on Windows with Node 26.13.0 and npm 12.2.1. Hosted CI remains unverified.

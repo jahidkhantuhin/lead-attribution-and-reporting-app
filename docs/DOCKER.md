@@ -1,14 +1,14 @@
 # LeadLens Docker plan
 
-Phase 0 discovery draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
+Phases 0–1 planning draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
 
 ## Node and npm
 
-The checkout pins Node.js 26.13.0 in `.nvmrc` and `package.json`. GitHub Actions already reads the version from `.nvmrc` and caches npm downloads. The pre-push hook prints its Node version and runs the same quality checks as CI. There is an npm lockfile and no project `.npmrc`, `.node-version`, `.tool-versions`, or `packageManager` field.
+The checkout pins Node.js 26.13.1 in `.nvmrc`. The manifest and lockfile declare `>=26.13.1 <27` to allow later Node 26 patches. GitHub Actions reads the exact pin from `.nvmrc` and caches npm downloads. The pre-push hook prints the active Node version and runs the same quality checks as CI. There is an npm lockfile and no project `.npmrc`, `.node-version`, `.tool-versions`, or `packageManager` field.
 
 `npm run dev` starts Nuxt, `npm run generate` builds the static site, `npm run lint` runs ESLint and Stylelint, and `npm test` runs Vitest. There are no separate `build` or `preview` scripts. The CI workflow calls `sh .githooks/pre-push` for lint, formatting, type checking, and tests, then runs `npm run generate` with showcase mode enabled.
 
-Node 26 entered LTS on October 28, 2026, enters maintenance on October 20, 2027, and reaches end of life on April 30, 2029. The installed Node 26.13.0 meets the locked Nuxt and toolchain engine ranges. Use it as the discovery baseline. Node 26.13.1 is a published security update to review in Phase 1 before setting the container pin. [Official release schedule](https://github.com/nodejs/Release/blob/main/schedule.json) · [Official release index](https://nodejs.org/dist/index.json)
+Node 26 entered LTS on October 28, 2026, enters maintenance on October 20, 2027, and reaches end of life on April 30, 2029. Node 26.13.1 meets the locked Nuxt and toolchain engine ranges and includes security fixes after the Phase 0 baseline. [Official release schedule](https://github.com/nodejs/Release/blob/main/schedule.json) · [Node 26.13.1 release notes](https://nodejs.org/en/blog/release/v26.13.1)
 
 Use Debian slim for Node-based stages. The lockfile includes platform-specific binaries for Rolldown, Rollup, Lightning CSS, and the ESLint resolver. It provides both glibc and musl variants. Debian slim provides the glibc path for the first Linux verification. Use a versioned unprivileged Nginx image for the static production stage. Confirm both exact registry tags before creating the Dockerfile. [Official Node image](https://hub.docker.com/_/node) · [Unprivileged Nginx images](https://github.com/nginx/docker-nginx-unprivileged)
 
@@ -42,9 +42,10 @@ Plain `docker compose up` should start `web` in showcase mode with an optional e
 ## Verification and remaining decisions
 
 - A clean lockfile install passed in an isolated Windows checkout using Node 26.13.0 and npm 12.2.1. The exact pre-push script used by CI passed ESLint, Stylelint, Prettier, Nuxt type checking, and all 15 Vitest tests. Static showcase generation passed and wrote 57 directory indexes plus the `200.html` and `404.html` fallbacks. The Lead Attribution route was confirmed in the output.
-- npm reported nine moderate advisories and warned that it blocked the esbuild postinstall script. The quality checks and generation completed with those warnings. Hosted GitHub Actions and the connected API were outside this local verification.
+- Phase 1 repeated the clean install, pre-push script, and showcase generation on Node 26.13.1 with its bundled npm 11.20.0. All checks passed, including 15 Vitest tests. The build again produced 57 directory indexes and both fallbacks.
+- npm reported nine moderate advisories and an esbuild postinstall policy warning. The quality checks and generation completed with those warnings. Hosted GitHub Actions and the connected API remain unverified.
 - The Windows host has Docker CLI 29.9.2 and Compose 5.6.1. The Docker engine was unreachable during discovery. Container builds, health checks, routing, hot reload, and image sizes are **NOT VERIFIED**.
-- npm 12.2.1 is installed locally. Check the npm version bundled in the chosen Node image and exercise the lockfile and native bindings on Linux.
-- Verify which exact Node patch to pin before widening the package engine range. Consider `engine-strict` separately because it changes install behavior.
+- Check the npm version bundled in the chosen Node image and exercise the lockfile and native bindings on Linux.
+- Proposed for later approval: `engine-strict=true` in a project `.npmrc`. It enforces the engine range during install and can block contributors until they select a compatible Node version.
 - No existing Dockerfile, Compose file, Nginx configuration, or Docker ignore file was found. No application source changes are needed for the initial Docker setup.
 - A Node runtime image for future server-side features, Docker-based CI, a Playwright container, Kubernetes, Helm, dev containers, multi-architecture builds, signing, registries, and extra services are outside this plan.

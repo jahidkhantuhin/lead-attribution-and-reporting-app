@@ -41,7 +41,7 @@ Nuxt pages and Vuetify components use shared services and Pinia for records and 
 
 ## Getting started
 
-Use Node.js 26.13.0, pinned in [.nvmrc](.nvmrc). Run these commands from the repository root.
+Use Node.js 26.13.1, pinned in [.nvmrc](.nvmrc). Run these commands from the repository root.
 
 ```bash
 npm ci --include=dev --include=optional
