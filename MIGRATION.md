@@ -701,3 +701,11 @@ Phase 4 remains open for client records and nested forms, location and user admi
 
 - Matched legacy rounding for Google Ads spend, aggregate spend, and Google Ads and Facebook budgets. Comparison changes use the underlying values before display rounding.
 - Chromium compared the complete export request bodies for four synthetic rows with fractional costs and budgets. Both payloads matched exactly. Nuxt 4 lint, formatting, strict type checking, and static generation passed. Connected Drive uploads remain unverified.
+
+### Phase 4 checkpoint
+
+- Completed the local UI port and showcase parity pass. The Nuxt 4 build contains all 56 legacy page URLs with directory indexes plus an explicit /404 page. Chromium passed all 114 desktop and mobile route checks at 1440 and 390 px.
+- Compared dashboard, Lead Trends, and website speed charts side by side. Default series labels, date categories, and heights matched at both widths. Chart widths varied with layout spacing and stayed inside the viewport. Nuxt 4 period changes, legend toggling, and filtered Lead Trends direct navigation passed. The legacy showcase opens Lead Trends with its seeded date range.
+- Nuxt 4 lint, formatting, strict type checking, and static generation passed. Legacy ESLint, Stylelint, TypeScript, all 14 Jest tests, and fresh showcase static generation passed. The local lint and test commands shared by the pre-push hook and quality workflow passed using the existing installs. Hosted CI remains unverified.
+- Connected-mode sign-in, OAuth exchange, session renewal, live writes, recording playback, and Drive exports require an authorized test backend. The connected OAuth screen remains unavailable while that contract is unresolved. These are carry-forward checks for connected deployment.
+- Phase 5 is the test migration.
