@@ -16,7 +16,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --include=dev --include=optional
       - name: Run lint and tests
         run: sh .githooks/pre-push
       - name: Generate static showcase
