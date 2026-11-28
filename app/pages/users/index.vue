@@ -226,21 +226,27 @@ async function remove() {
         <h2 class="text-h6">
           {{ total }} {{ total === 1 ? 'team member' : 'team members' }}
         </h2>
-        <v-btn
-          v-if="session.isAllowed('create user')"
-          to="/users/add"
-          color="primary"
-          >Add team member</v-btn
-        >
-        <v-select
-          :model-value="size"
-          :items="sizes"
-          label="Per page"
-          density="compact"
-          hide-details
-          class="flex-grow-0"
-          @update:model-value="apply(1, $event)"
-        />
+        <div class="d-flex flex-wrap align-center justify-end ga-2 ms-auto">
+          <v-select
+            :model-value="size"
+            :items="sizes"
+            label="Per page"
+            density="compact"
+            variant="outlined"
+            hide-details
+            class="flex-grow-0"
+            style="width: 112px"
+            @update:model-value="apply(1, $event)"
+          />
+          <v-btn
+            v-if="session.isAllowed('create user')"
+            to="/users/add"
+            color="primary"
+            prepend-icon="mdi-plus"
+          >
+            Add team member
+          </v-btn>
+        </div>
       </div>
       <v-alert
         v-if="notice"

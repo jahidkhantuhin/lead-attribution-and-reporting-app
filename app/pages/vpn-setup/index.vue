@@ -223,7 +223,7 @@ async function remove() {
         >
       </v-alert>
       <v-card flat class="pa-4">
-        <h2 class="text-h6 mb-3">Request VPN access</h2>
+        <h2 class="text-h6 mt-0 mb-2">Request VPN access</h2>
         <v-form class="vpn-fields" @submit.prevent="grant">
           <v-autocomplete
             v-model="selection"
@@ -234,6 +234,7 @@ async function remove() {
             label="Website"
             no-filter
             density="compact"
+            hide-details="auto"
             :loading="looking"
             :error-messages="searchError ? 'Could not search websites.' : []"
             clearable
@@ -243,11 +244,13 @@ async function remove() {
             :items="durations"
             label="Access duration"
             density="compact"
+            hide-details="auto"
           />
           <v-text-field
             v-model="ip"
             label="IP address"
             density="compact"
+            hide-details="auto"
             :readonly="!canEditIp"
             :loading="checkingIp"
             :error-messages="
@@ -276,19 +279,23 @@ async function remove() {
       </v-card>
       <v-card flat class="pa-4">
         <div
-          class="d-flex align-center justify-space-between flex-wrap ga-3 mb-3"
+          class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2"
         >
           <div>
-            <h2 class="text-h6">VPN activity log</h2>
-            <p>{{ total }} {{ total === 1 ? 'entry' : 'entries' }}</p>
+            <h2 class="text-h6 ma-0">VPN activity log</h2>
+            <p class="report-result-meta ma-0">
+              {{ total }} {{ total === 1 ? 'entry' : 'entries' }}
+            </p>
           </div>
           <v-select
             :model-value="limit"
             :items="sizes"
             label="Per page"
             density="compact"
+            variant="outlined"
             hide-details
             class="flex-grow-0"
+            style="width: 112px"
             @update:model-value="change({ itemsPerPage: $event })"
           />
         </div>
@@ -388,7 +395,7 @@ async function remove() {
 <style scoped>
 .vpn-fields {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 @media (width >= 900px) {

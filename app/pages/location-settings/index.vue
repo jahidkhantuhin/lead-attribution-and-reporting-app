@@ -108,14 +108,14 @@ async function createClient() {
     >
     <v-card v-else flat class="pa-4">
       <div
-        class="d-flex flex-wrap justify-space-between align-center ga-3 mb-4"
+        class="d-flex flex-wrap justify-space-between align-center ga-2 mb-2"
       >
-        <h2 class="text-h6">Locations awaiting a client</h2>
+        <h2 class="text-h6 ma-0">Locations awaiting a client</h2>
         <v-btn to="/location-settings/add" color="primary"
           >Assign locations</v-btn
         >
       </div>
-      <div class="d-flex flex-wrap align-center ga-3 mb-4">
+      <div class="d-flex flex-wrap align-center ga-2 mb-2">
         <v-select
           :model-value="sort"
           :items="sortOptions"
@@ -177,7 +177,7 @@ async function createClient() {
             <td>{{ row.website || '—' }}</td>
             <td>{{ dateLabel(row.created_at) }}</td>
             <td>
-              <div class="d-flex ga-2 py-2">
+              <div class="d-flex flex-wrap ga-1 py-1">
                 <v-btn
                   size="small"
                   variant="tonal"

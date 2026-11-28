@@ -175,6 +175,7 @@ onMounted(async () => {
           ]"
         />
         <v-btn
+          class="report-filter-submit"
           color="primary"
           :loading="busy"
           :disabled="!canApply"
@@ -187,8 +188,12 @@ onMounted(async () => {
       <header class="report-result-heading">
         <div>
           <h2>{{ scorer?.fullname || 'Report details' }}</h2>
-          <p v-if="selected">{{ selected.from }} to {{ selected.to }}</p>
-          <p v-if="lastUpdated">Updated {{ lastUpdated }}</p>
+          <div v-if="selected || lastUpdated" class="report-result-meta">
+            <span v-if="selected"
+              >{{ selected.from }} to {{ selected.to }}</span
+            >
+            <span v-if="lastUpdated">Updated {{ lastUpdated }}</span>
+          </div>
         </div>
         <div v-if="loaded" class="report-result-actions">
           <v-btn

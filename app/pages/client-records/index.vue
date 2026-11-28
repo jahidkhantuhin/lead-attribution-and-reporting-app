@@ -224,10 +224,14 @@ onMounted(async () => {
       <h2 class="text-h6">
         {{ total }} {{ total === 1 ? 'client' : 'clients' }}
       </h2>
-      <v-btn to="/client-records/add" color="primary">Add client</v-btn>
-      <v-btn variant="outlined" @click="table = !table">{{
-        table ? 'View inspector' : 'View table'
-      }}</v-btn>
+      <div class="d-flex flex-wrap align-center justify-end ga-2 ms-auto">
+        <v-btn variant="outlined" @click="table = !table">{{
+          table ? 'View inspector' : 'View table'
+        }}</v-btn>
+        <v-btn to="/client-records/add" color="primary" prepend-icon="mdi-plus">
+          Add client
+        </v-btn>
+      </div>
     </div>
     <v-progress-linear v-if="busy" indeterminate />
     <v-alert v-else-if="failed" type="error"
@@ -260,17 +264,16 @@ onMounted(async () => {
         </tr>
       </tbody>
     </v-table>
-    <div v-else class="directory-inspector">
-      <v-list density="compact">
-        <v-list-item
-          v-for="client in results"
-          :key="client.id"
-          :title="client.name"
-          :active="client.id === selected?.id"
-          @click="selected = client"
-        />
-      </v-list>
-      <v-sheet v-if="selected" border rounded class="pa-4">
+    <div v-else class="record-inspector">
+      <RecordsInspectorList
+        :items="results"
+        :selected-id="selected?.id"
+        label="Client records"
+        icon="mdi-domain"
+        :title="(client) => client.name"
+        @select="selected = $event"
+      />
+      <v-sheet v-if="selected" border rounded="lg" class="pa-4">
         <h3 class="text-h6 mb-3">{{ selected.name }}</h3>
         <RecordsRecordFacts
           :fields="[
@@ -292,11 +295,10 @@ onMounted(async () => {
         <p v-else-if="detailFailed" class="mt-4" role="status">
           Additional client details are unavailable.
         </p>
-        <template v-else-if="detail">
+        <div v-else-if="detail" class="directory-related mt-3">
           <div
             v-for="section in ['locations', 'staff'] as const"
             :key="section"
-            class="mt-4"
           >
             <h4 class="text-subtitle-2 text-capitalize">{{ section }}</h4>
             <div
@@ -314,7 +316,7 @@ onMounted(async () => {
             </div>
             <p v-else class="text-body-2">No {{ section }} linked.</p>
           </div>
-        </template>
+        </div>
         <v-btn
           :to="clientUrl(selected)"
           color="primary"
@@ -348,19 +350,19 @@ onMounted(async () => {
 
 <style scoped>
 .directory-filters,
-.directory-inspector {
+.directory-related {
   display: grid;
   gap: 0.75rem;
+}
+
+.directory-related {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
 
 @media (width >= 800px) {
   .directory-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
-  }
-
-  .directory-inspector {
-    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
   }
 }
 </style>

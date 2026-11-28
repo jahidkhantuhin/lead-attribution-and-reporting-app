@@ -276,9 +276,8 @@ onMounted(async () => {
   />
   <div v-else class="workspace-report-stack">
     <v-card flat class="report-filter-card">
-      <div class="report-result-actions">
-        <h2>Report filters</h2>
-        <v-spacer />
+      <div class="d-flex flex-wrap align-center justify-space-between ga-2">
+        <h2 class="ma-0">Report filters</h2>
         <v-switch
           v-model="comparing"
           label="Compare periods"
@@ -340,6 +339,7 @@ onMounted(async () => {
           ]"
         />
         <v-btn
+          class="report-filter-submit"
           color="primary"
           :loading="loading"
           :disabled="!canApply"
@@ -357,8 +357,13 @@ onMounted(async () => {
       <header class="report-result-heading">
         <div>
           <h2>{{ tableTitle }}</h2>
-          <p>{{ resultPeriod }}</p>
-          <p v-if="updated">Updated {{ updated }}</p>
+          <div class="report-result-meta">
+            <span>{{ resultPeriod }}</span>
+            <template v-if="updated">
+              <span aria-hidden="true">·</span>
+              <span>Updated {{ updated }}</span>
+            </template>
+          </div>
         </div>
         <div class="report-result-actions">
           <v-btn
@@ -468,10 +473,12 @@ onMounted(async () => {
 
 <style scoped>
 .report-search-tools {
-  margin-bottom: 12px;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
 .report-search-tools .v-input {
-  min-width: 150px;
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 </style>

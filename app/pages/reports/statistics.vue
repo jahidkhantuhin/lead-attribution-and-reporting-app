@@ -131,7 +131,10 @@ onMounted(async () => {
   />
   <v-card v-else flat class="workspace-chart-card" :loading="loading">
     <v-card-title class="workspace-chart-heading">
-      <span>{{ title }}</span>
+      <div>
+        <span>{{ title }}</span>
+        <div v-if="label" class="report-result-meta">{{ label }}</div>
+      </div>
       <ReportsDateRange
         :model-value="dates"
         :presets="['This year', 'Last year', 'Last 2 years', 'Last 5 years']"
@@ -151,7 +154,6 @@ onMounted(async () => {
         />
       </div>
     </v-card-title>
-    <v-card-text v-if="label">{{ label }}</v-card-text>
     <v-card-text>
       <v-alert v-if="failure" type="error" text="Unable to load lead trends." />
       <WorkspaceChart

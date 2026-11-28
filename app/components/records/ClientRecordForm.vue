@@ -169,9 +169,13 @@ async function save() {
 </script>
 
 <template>
-  <v-card flat class="pa-4">
-    <h2 class="text-h6 mb-4">{{ title }}</h2>
-    <p v-if="parentName && !unavailable" class="text-body-2 mb-4">
+  <v-card
+    flat
+    class="pa-4"
+    :class="{ 'workspace-compact-form': kind === 'staff' }"
+  >
+    <h2 class="text-h6 mt-0 mb-3">{{ title }}</h2>
+    <p v-if="parentName && !unavailable" class="text-body-2 mt-0 mb-3">
       Client <NuxtLink :to="clientUrl">{{ parentName }}</NuxtLink>
     </p>
     <v-progress-linear v-if="loading" indeterminate />
@@ -179,7 +183,13 @@ async function save() {
       >Could not load this form.</v-alert
     >
     <v-form v-else ref="form" :disabled="saving" @submit.prevent="save">
-      <div class="record-form-fields">
+      <div
+        :class="
+          kind === 'staff'
+            ? 'workspace-compact-form-fields'
+            : 'record-form-fields'
+        "
+      >
         <template v-for="field in fields" :key="field.key">
           <component
             :is="
@@ -200,13 +210,17 @@ async function save() {
             :aria-required="field.required || undefined"
             variant="outlined"
             density="compact"
+            :hide-details="kind === 'staff' ? 'auto' : false"
           />
         </template>
       </div>
       <v-alert v-if="error" type="error" variant="tonal" class="mb-4">{{
         error
       }}</v-alert>
-      <div class="d-flex flex-wrap align-center justify-space-between ga-3">
+      <div
+        class="d-flex flex-wrap align-center justify-space-between ga-3"
+        :class="{ 'mt-3': kind === 'staff' }"
+      >
         <span class="text-caption">* Required fields</span>
         <div class="d-flex ga-2">
           <v-btn :to="cancelUrl" :disabled="saving" variant="text"
