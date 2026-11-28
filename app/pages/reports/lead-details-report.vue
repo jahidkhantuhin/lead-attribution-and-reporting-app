@@ -279,6 +279,7 @@ onMounted(async () => {
           ]"
         />
         <v-btn
+          class="report-filter-submit"
           color="primary"
           :loading="busy"
           :disabled="!canApply"
@@ -300,7 +301,19 @@ onMounted(async () => {
               report.name
             }}</NuxtLink>
           </h2>
-          <p>{{ range }}</p>
+          <div class="report-result-meta">
+            <span>{{ range }}</span>
+            <span
+              v-if="report.cache?.created_at || report.cache?.cache?.created_at"
+            >
+              Updated
+              {{
+                dateText(
+                  report.cache.created_at ?? report.cache.cache?.created_at,
+                )
+              }}
+            </span>
+          </div>
           <v-chip-group>
             <v-chip
               v-for="{ location } in report.locations"
@@ -310,14 +323,6 @@ onMounted(async () => {
               >{{ location.name }}</v-chip
             >
           </v-chip-group>
-          <p v-if="report.cache?.created_at || report.cache?.cache?.created_at">
-            Updated
-            {{
-              dateText(
-                report.cache.created_at ?? report.cache.cache?.created_at,
-              )
-            }}
-          </p>
         </div>
         <div class="report-result-actions">
           <v-btn
@@ -346,7 +351,13 @@ onMounted(async () => {
         </div>
       </header>
       <section class="lead-report-sections">
-        <v-tabs v-model="active" grow color="primary" class="lead-section-tabs">
+        <v-tabs
+          v-model="active"
+          grow
+          hide-slider
+          color="primary"
+          class="lead-section-tabs"
+        >
           <v-tab value="overview" prepend-icon="mdi-chart-box-outline">{{
             reportViews.overview
           }}</v-tab>

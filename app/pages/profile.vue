@@ -212,7 +212,7 @@ async function savePhoto() {
       </v-card>
       <div class="profile-grid">
         <v-card flat class="pa-4">
-          <h2 class="text-h6 mb-3">Account details</h2>
+          <h2 class="text-h6 mt-0 mb-3">Account details</h2>
           <RecordsRecordFacts
             :fields="[
               { label: 'Full name', value: name },
@@ -236,10 +236,15 @@ async function savePhoto() {
           />
         </v-card>
         <v-card flat class="pa-4">
-          <h2 class="text-h6 mb-3">Permissions</h2>
-          <ul v-if="session.permissions.length" class="permissions">
+          <h2 class="text-h6 mt-0 mb-3">Permissions</h2>
+          <ul v-if="session.permissions.length" class="permissions" role="list">
             <li v-for="permission in session.permissions" :key="permission">
-              {{ permission }}
+              <v-icon
+                icon="mdi-check-circle-outline"
+                size="16"
+                aria-hidden="true"
+              />
+              <span>{{ permission }}</span>
             </li>
           </ul>
           <p v-else>No permissions listed.</p>
@@ -418,14 +423,38 @@ async function savePhoto() {
 .permissions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.375rem;
   list-style: none;
+  margin: 0;
   padding: 0;
 }
 
 .permissions li {
-  border: 1px solid rgb(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 0.5rem;
-  padding: 0.25rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--workspace-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  background: var(--workspace-subtle);
+  color: var(--workspace-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.permissions .v-icon {
+  flex: none;
+  color: var(--workspace-blue);
+}
+
+.permissions span {
+  overflow-wrap: anywhere;
+}
+
+.permissions span::first-letter {
+  text-transform: uppercase;
 }
 </style>

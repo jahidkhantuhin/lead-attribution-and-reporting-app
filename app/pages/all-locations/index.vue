@@ -220,7 +220,7 @@ watch(
   >
   <v-card v-else flat class="pa-4">
     <v-form
-      class="d-flex flex-wrap align-center ga-3"
+      class="d-flex flex-wrap align-center ga-2"
       @submit.prevent="apply()"
     >
       <v-text-field
@@ -237,11 +237,11 @@ watch(
         >Clear search</v-btn
       >
     </v-form>
-    <div class="d-flex flex-wrap align-center justify-space-between ga-3 my-4">
-      <h2 class="text-h6">
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 my-2">
+      <h2 class="text-h6 ma-0">
         {{ total }} {{ total === 1 ? 'location' : 'locations' }}
       </h2>
-      <v-btn variant="outlined" @click="table = !table">{{
+      <v-btn variant="outlined" density="comfortable" @click="table = !table">{{
         table ? 'View inspector' : 'View table'
       }}</v-btn>
     </div>
@@ -292,19 +292,18 @@ watch(
         </tr>
       </tbody>
     </v-table>
-    <div v-else class="locations-inspector">
-      <v-list density="compact">
-        <v-list-item
-          v-for="row in rows"
-          :key="row.id"
-          :title="row.name"
-          :subtitle="row.website"
-          :active="row.id === selected?.id"
-          @click="selectedId = row.id"
-        />
-      </v-list>
-      <v-sheet v-if="inspected" border rounded class="pa-4">
-        <h3 class="text-h6 mb-3">{{ inspected.name }}</h3>
+    <div v-else class="record-inspector">
+      <RecordsInspectorList
+        :items="rows"
+        :selected-id="selected?.id"
+        label="Active locations"
+        icon="mdi-map-marker-outline"
+        :title="(row) => row.name"
+        :subtitle="(row) => row.website"
+        @select="selectedId = $event.id"
+      />
+      <v-sheet v-if="inspected" border rounded="lg" class="pa-4">
+        <h3 class="text-h6 mt-0 mb-2">{{ inspected.name }}</h3>
         <v-progress-linear
           v-if="detailLoading"
           indeterminate
@@ -336,7 +335,7 @@ watch(
         >
       </v-sheet>
     </div>
-    <div class="d-flex flex-wrap align-center justify-space-between ga-3 mt-4">
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mt-2">
       <v-select
         :model-value="limit"
         :items="[20, 50, 100, 500]"
@@ -357,16 +356,3 @@ watch(
     </div>
   </v-card>
 </template>
-
-<style scoped>
-.locations-inspector {
-  display: grid;
-  gap: 0.75rem;
-}
-
-@media (width >= 800px) {
-  .locations-inspector {
-    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
-  }
-}
-</style>

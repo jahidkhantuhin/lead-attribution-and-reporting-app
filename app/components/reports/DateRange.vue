@@ -17,29 +17,6 @@ const end = computed({
   },
 })
 
-const calendar = ref(false)
-const draft = ref<Date[]>([])
-const calendarTitle = useId()
-const calendarRange = computed(() => {
-  const ordered = draft.value.map((value) => reportDate(value)).sort()
-  const first = ordered[0]
-  return first ? [first, ordered.at(-1) ?? first] : []
-})
-
-function prepareCalendar(open: boolean) {
-  if (!open) return
-  draft.value = dates.value
-    .filter(Boolean)
-    .map((value) => new Date(value + 'T00:00:00'))
-    .filter((value) => Number.isFinite(value.getTime()))
-}
-
-function applyCalendar() {
-  if (!calendarRange.value.length) return
-  dates.value = calendarRange.value
-  calendar.value = false
-}
-
 function apply(preset: string) {
   const now = new Date()
   if (preset === 'All available dates') {
@@ -84,88 +61,82 @@ function apply(preset: string) {
 
 <template>
   <div class="report-date-range">
-    <v-text-field
-      v-model="start"
-      type="date"
-      label="Start date"
-      density="compact"
-      variant="outlined"
-      hide-details
-    />
-    <v-text-field
-      v-model="end"
-      type="date"
-      label="End date"
-      :min="start || undefined"
-      :disabled="!start"
-      density="compact"
-      variant="outlined"
-      hide-details
-    />
-    <v-dialog
-      v-model="calendar"
-      max-width="354"
-      :aria-labelledby="calendarTitle"
-      @update:model-value="prepareCalendar"
-    >
-      <template #activator="{ props: activator }">
-        <v-btn
-          v-bind="activator"
-          icon="mdi-calendar"
-          aria-label="Open date range calendar"
-          variant="text"
-        />
-      </template>
-      <v-card>
-        <v-card-title :id="calendarTitle">Select a date range</v-card-title>
-        <v-date-picker
-          v-model="draft"
-          multiple="range"
-          hide-header
-          width="100%"
-        />
-        <v-card-actions class="flex-wrap">
-          <v-spacer />
-          <v-btn variant="text" @click="calendar = false">Cancel</v-btn>
+    <div class="report-date-range__controls">
+      <v-text-field
+        v-model="start"
+        type="date"
+        label="Start date"
+        density="compact"
+        variant="outlined"
+        hide-details
+      />
+      <v-text-field
+        v-model="end"
+        type="date"
+        label="End date"
+        :min="start || undefined"
+        :disabled="!start"
+        density="compact"
+        variant="outlined"
+        hide-details
+      />
+      <v-menu v-if="props.presets?.length">
+        <template #activator="{ props: activator }">
           <v-btn
-            color="primary"
-            :disabled="!calendarRange.length"
-            @click="applyCalendar"
-            >Apply dates</v-btn
+            v-bind="activator"
+            class="report-date-range__presets"
+            type="button"
+            variant="tonal"
+            size="small"
+            density="comfortable"
+            >Presets</v-btn
           >
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-    <v-menu v-if="props.presets?.length">
-      <template #activator="{ props: activator }">
-        <v-btn
-          v-bind="activator"
-          icon="mdi-calendar-range"
-          aria-label="Date presets"
-          variant="text"
-        />
-      </template>
-      <v-list density="compact">
-        <v-list-item
-          v-for="preset in props.presets"
-          :key="preset"
-          :title="preset"
-          @click="apply(preset)"
-        />
-      </v-list>
-    </v-menu>
+        </template>
+        <v-list density="compact">
+          <v-list-item
+            v-for="preset in props.presets"
+            :key="preset"
+            :title="preset"
+            @click="apply(preset)"
+          />
+        </v-list>
+      </v-menu>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .report-date-range {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  container-type: inline-size;
+  min-width: 0;
 }
 
-.report-date-range > .v-input {
-  min-width: 130px;
+.report-date-range__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  white-space: normal;
+}
+
+.report-date-range__presets {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+@container (width >= 390px) {
+  .report-date-range__controls:has(> .report-date-range__presets) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .report-date-range__presets {
+    grid-column: auto;
+  }
+}
+
+@container (width < 300px) {
+  .report-date-range__controls > .v-input {
+    grid-column: 1 / -1;
+  }
 }
 </style>

@@ -299,6 +299,7 @@ watch(
           hide-details
         />
         <v-btn
+          class="report-filter-submit"
           color="primary"
           :disabled="!canApply"
           :loading="busy"
@@ -321,8 +322,10 @@ watch(
               resultGroup === 'daily' ? reportViews.daily : reportViews.monthly
             }}
           </h2>
-          <p v-if="resultNames">{{ resultNames }}</p>
-          <p>{{ dateLabel }}</p>
+          <div class="report-result-meta">
+            <span v-if="resultNames">{{ resultNames }}</span>
+            <span>{{ dateLabel }}</span>
+          </div>
         </div>
         <div class="report-result-actions">
           <v-btn

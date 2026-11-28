@@ -118,8 +118,8 @@ async function assign() {
   <v-alert v-if="!allowed" type="warning" variant="tonal"
     >You do not have access to location setup.</v-alert
   >
-  <v-card v-else flat class="pa-4">
-    <h2 class="text-h6 mb-4">Assign locations to a client</h2>
+  <v-card v-else flat class="workspace-compact-form pa-4">
+    <h2 class="text-h6 mt-0 mb-3">Assign locations to a client</h2>
     <v-progress-linear v-if="loading" indeterminate />
     <v-alert v-else-if="unavailable" type="error" variant="tonal"
       >Could not load assignment options.</v-alert
@@ -128,29 +128,33 @@ async function assign() {
       >There are no unassigned locations to select.</v-alert
     >
     <v-form v-else :disabled="saving" @submit.prevent="assign">
-      <v-autocomplete
-        v-model="client"
-        :items="clients"
-        label="Client"
-        aria-required="true"
-        density="compact"
-        variant="outlined"
-      />
-      <v-autocomplete
-        v-model="selected"
-        :items="locations"
-        label="Locations"
-        :readonly="typeof route.query.id === 'string'"
-        aria-required="true"
-        density="compact"
-        variant="outlined"
-        multiple
-        chips
-      />
-      <v-alert v-if="error" type="error" variant="tonal" class="mb-3">{{
+      <div class="workspace-compact-form-fields">
+        <v-autocomplete
+          v-model="client"
+          :items="clients"
+          label="Client"
+          aria-required="true"
+          density="compact"
+          variant="outlined"
+          hide-details="auto"
+        />
+        <v-autocomplete
+          v-model="selected"
+          :items="locations"
+          label="Locations"
+          :readonly="typeof route.query.id === 'string'"
+          aria-required="true"
+          density="compact"
+          variant="outlined"
+          hide-details="auto"
+          multiple
+          chips
+        />
+      </div>
+      <v-alert v-if="error" type="error" variant="tonal" class="mt-3">{{
         error
       }}</v-alert>
-      <div class="d-flex flex-wrap justify-end ga-2">
+      <div class="d-flex flex-wrap justify-end ga-2 mt-3">
         <v-btn to="/location-settings" variant="text" :disabled="saving"
           >Cancel</v-btn
         >

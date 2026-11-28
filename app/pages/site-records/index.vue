@@ -317,18 +317,23 @@ onMounted(async () => {
       <header class="report-result-heading">
         <div>
           <h2>Website Directory</h2>
-          <p>
-            {{ pagination.total }}
-            {{ pagination.total === 1 ? 'site' : 'sites' }}
-          </p>
-          <p v-if="appliedDates.date_start">
-            {{
-              formatReportRange(
-                appliedDates.date_start,
-                appliedDates.date_end || appliedDates.date_start,
-              )
-            }}
-          </p>
+          <div class="report-result-meta">
+            <span>
+              {{ pagination.total }}
+              {{ pagination.total === 1 ? 'site' : 'sites' }}
+            </span>
+            <template v-if="appliedDates.date_start">
+              <span aria-hidden="true">·</span>
+              <span>
+                {{
+                  formatReportRange(
+                    appliedDates.date_start,
+                    appliedDates.date_end || appliedDates.date_start,
+                  )
+                }}
+              </span>
+            </template>
+          </div>
         </div>
         <div class="report-result-actions">
           <v-btn
@@ -390,26 +395,20 @@ onMounted(async () => {
           >
         </v-data-table-server>
       </div>
-      <div v-else-if="active" class="report-table-panel site-inspector-layout">
-        <div>
-          <h3>Site inspector</h3>
-          <v-list density="compact">
-            <v-list-item
-              v-for="site in sites"
-              :key="site.id"
-              :title="site.siteURL"
-              :subtitle="site.clientName || 'Unassigned'"
-              :active="activeId === String(site.id)"
-              @click="activeId = String(site.id)"
-            >
-              <template #append
-                ><strong>{{
-                  scoreLabel(site.avg_mobile_score)
-                }}</strong></template
-              >
-            </v-list-item>
-          </v-list>
-        </div>
+      <div v-else-if="active" class="report-table-panel record-inspector">
+        <RecordsInspectorList
+          :items="sites"
+          :selected-id="active.id"
+          label="Website records"
+          icon="mdi-web"
+          :title="(site) => site.siteURL"
+          :subtitle="(site) => site.clientName || 'Unassigned'"
+          @select="activeId = String($event.id)"
+        >
+          <template #trailing="{ item }">
+            <strong>{{ scoreLabel(item.avg_mobile_score) }}</strong>
+          </template>
+        </RecordsInspectorList>
         <SitesInspectorDetail :site="active" :dates="appliedDates" />
       </div>
       <v-card-actions v-if="!tableView && pageCount > 1" class="justify-end"
@@ -433,17 +432,3 @@ onMounted(async () => {
     >
   </div>
 </template>
-
-<style scoped>
-.site-inspector-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 12px;
-}
-
-@media (width <= 760px) {
-  .site-inspector-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-</style>
