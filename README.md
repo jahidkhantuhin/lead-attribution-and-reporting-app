@@ -69,18 +69,18 @@ In showcase mode, **Client Performance, Lead Attribution, Location KPIs, Lead Tr
 <details>
 <summary>Route reference</summary>
 
-| Area                        | Routes                                                                                                                                   |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard                   | `/`                                                                                                                                      |
-| Reporting Hub               | `/reports`, `/reports/client-overview`, `/reports/lead-details-report`, `/reports/kpi`, `/reports/statistics`, `/reports/payment-report` |
-| Client Directory            | `/client-records`, `/client-records/add`, `/client-records/1`, `/client-records/1/edit`                                                  |
-| Client locations and staff  | `/client-records/1/locations/1`, `/client-records/1/staff/1`                                                                             |
-| Location administration     | `/all-locations`, `/location-settings`, `/location-settings/add?id=5&name=Riverfront%20Intake`                                           |
-| Website Directory           | `/site-records`, `/site-records/1`                                                                                                       |
-| Team Members and My Profile | `/users`, `/users/add`, `/users/2/edit`, `/profile`                                                                                      |
-| VPN Access                  | `/vpn-setup`                                                                                                                             |
-| Authentication              | `/login`, `/social-login`, `/reset-password`                                                                                             |
-| Other routes                | `/data-mining` redirects to Lead Trends. `/search` is a placeholder. `/404` displays the error page.                                     |
+| Area                       | Routes                                                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard                  | `/`                                                                                                                                      |
+| Reports                    | `/reports`, `/reports/client-overview`, `/reports/lead-details-report`, `/reports/kpi`, `/reports/statistics`, `/reports/payment-report` |
+| Client records             | `/client-records`, `/client-records/add`, `/client-records/1`, `/client-records/1/edit`                                                  |
+| Client locations and staff | `/client-records/1/locations/1`, `/client-records/1/staff/1`                                                                             |
+| Location administration    | `/all-locations`, `/location-settings`, `/location-settings/add?id=5&name=Riverfront%20Intake`                                           |
+| Site records               | `/site-records`, `/site-records/1`                                                                                                       |
+| Users and profile          | `/users`, `/users/add`, `/users/2/edit`, `/profile`                                                                                      |
+| VPN setup                  | `/vpn-setup`                                                                                                                             |
+| Authentication             | `/login`, `/social-login`, `/reset-password`                                                                                             |
+| Other routes               | `/data-mining` redirects to Statistics. `/search` is a placeholder. `/404` displays the error page.                                      |
 
 </details>
 
