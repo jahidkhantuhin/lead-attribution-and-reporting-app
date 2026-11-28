@@ -722,3 +722,25 @@ Phase 4 remains open for client records and nested forms, location and user admi
 - Retained the existing TypeScript 6.0.3 pin and vue-tsc 3.3.14. The installed versions match the Nuxt 4 manifest and lockfile. Nuxt's generated app, server, shared, and Node configurations all enable strict mode. The app configuration includes the migrated Vitest suites.
 - The strict Nuxt type check passed with the existing settings. No compiler or runtime source changes were needed. Phase 7 covers cutover, automation, and deployment readiness.
 - Nuxt 4 lint, formatting, type checking, all 14 Vitest cases, and static generation passed. Legacy lint, TypeScript, all 14 Jest cases, and static generation passed. The legacy hook and workflow lint/test commands were replayed locally with their shared failure handling. Hosted CI was outside this check.
+
+## Phase 7 — Nuxt 4 cutover
+
+- Promoted the Nuxt 4 app, public assets, Vitest suites, and npm lockfile to the repository root. Removed the tracked Nuxt 2 application, Webpack-era configuration, Jest configuration, and Yarn lockfile. The existing license and showcase media remain in place. No Dockerfile or host-specific deployment configuration was present.
+- Pinned Node 22.22.3 in .nvmrc and package.json. The existing Quality checks workflow keeps its file, workflow name, quality job, push and pull_request triggers, and npm cache. Checkout and Setup Node use major version 7. The workflow installs the lockfile, runs the shared hook checks, and generates static showcase output.
+- The pre-push hook runs ESLint, Stylelint, Prettier, strict TypeScript, and serial Vitest with aggregate failure handling. npm prepare sets up Nuxt types and installs the tracked hook locally when there is no custom hook path. The installer makes the hook executable on the local filesystem.
+- The root type check exposed a reliance on Node types from the legacy checkout. Pinned Node 22 declarations and scoped them to the Nuxt Node configuration.
+- Modern Stylelint checks CSS and Vue styles. The class-name rule accepts kebab-case and BEM names used by the app and Vuetify. Prettier continues to check CSS and Vue formatting.
+- npm audit reported nine moderate entries and zero high or critical entries. The audit attributes the entries to Nuxt and its dependency graph, including the Nitro/Vite packages and transitive archiver, minimatch, and readdir-glob. npm proposes Nuxt 4.6.3 for remediation. The cutover retains the verified Nuxt 4.7.0 release.
+- Validated the GitHub Actions YAML structure and compared the workflow identity and commands with the existing automation. actionlint was unavailable locally. Confirm the quality check resolves on the hosted runner after pushing. Add executable mode to the hook when staging on Windows if Git still shows mode 100644.
+
+- A clean npm ci, the tracked pre-push script, and production static generation passed under Node 22.22.3. The hook checks included both linters, formatting, strict type checking, and all 14 Vitest cases.
+- Chromium passed 114 checks across 57 generated pages at 1440 and 390 px. All legacy directory-index page URLs remained available. The local static 404 fallback and dashboard recovery also passed.
+
+### Deployment checklist
+
+- Select Node 22.22.3 in the hosting dashboard and install with npm ci.
+- Set SHOWCASE_MODE=true in a showcase build. Build with npm run generate and publish .output/public/.
+- Set SHOWCASE_MODE=false and BASE_URL_PRODUCTION for a connected production build. Confirm the external API's allowed origin, cookie and CSRF configuration, and connected auth contract in an authorized environment before enabling it.
+- Configure the host to serve directory index files. Use the generated 200.html for SPA fallback and 404.html for missing pages as supported by the host.
+- Check the Quality checks / quality status on GitHub after pushing. Confirm the hosting build and published output separately.
+- For a deployment rollback, rebuild the previous deployed revision with its original runtime and publish directory. The verified legacy main snapshot at cutover was a89353e9419ad3585f398f50e0c5e2c026f52395 and generated to dist/.

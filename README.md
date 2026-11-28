@@ -17,57 +17,46 @@ The overview follows the dashboard, reports, and record workflows. [Browse the f
 
 ## Tech stack
 
-| Area | Technologies |
-| --- | --- |
-| Frontend | Nuxt 2, Vue 2, TypeScript, Vuetify, Vuex |
-| Data and charts | Axios, ApexCharts |
-| Connected backend | External API using Laravel Sanctum and a Google OAuth authorization-code flow |
-| Showcase and build | In-browser fixtures, Webpack 4, Nuxt static generation |
-| Code quality | ESLint, Stylelint, Jest |
+| Area               | Technologies                                      |
+| ------------------ | ------------------------------------------------- |
+| Frontend           | Nuxt 4, Vue 3.5, TypeScript 6, Vuetify 4, Pinia   |
+| Data and charts    | Axios, ApexCharts                                 |
+| Connected backend  | External API using Laravel Sanctum                |
+| Showcase and build | In-browser fixtures, Vite, Nuxt static generation |
+| Code quality       | ESLint, Stylelint, Prettier, Vitest               |
 
 ## Architecture overview
 
-Nuxt pages and Vuetify components use shared services and Vuex for records and reports. Those services make Axios requests. In showcase mode, the requests go to the local adapter. In connected mode, they go to the configured API.
+Nuxt pages and Vuetify components use shared services and Pinia for records and reports. Those services make Axios requests. In showcase mode, the requests go to the local adapter. In connected mode, they go to the configured API.
 
-- [Showcase plugin](plugins/showcase.ts) installs a synthetic session and attaches the adapter to shared Axios requests.
-- [Showcase API](showcase/api.ts) handles lookups, pagination, filters, and simulated mutations using [fixtures](showcase/fixtures.ts) and [report payloads](showcase/reports.ts).
-- [Nuxt configuration](nuxt.config.js) selects the mode and includes seeded nested routes in static showcase builds.
+- [API plugin](app/plugins/api.client.ts) installs a synthetic session and attaches the adapter to shared Axios requests.
+- [Showcase API](app/showcase/api.ts) handles lookups, pagination, filters, and simulated mutations using [fixtures](app/showcase/fixtures.ts) and [report payloads](app/showcase/reports.ts).
+- [Nuxt configuration](nuxt.config.ts) selects the mode and includes seeded nested routes in static showcase builds.
 
 ## Engineering decisions
 
 - **Use an Axios adapter for the showcase.** The same UI and service paths consume API-shaped responses in both modes. This keeps the demo usable without a backend and lets it exercise the real report filters and record forms.
 - **Keep demo changes in memory.** The local adapter resets supported record changes and the synthetic session on refresh. This makes each fresh visit start from the same fixtures.
-- **Delegate connected auth and persistence to the backend.** Nuxt Auth handles frontend session integration. The external API owns session validation, authorization, and durable writes. The repository contains the frontend only.
+- **Delegate connected auth and persistence to the backend.** The Nuxt 4 session service and Pinia handle frontend session state. The external API owns session validation, authorization, and durable writes. The repository contains the frontend only.
 
 ## Getting started
 
-Use Node.js 22 and npm. From the repository root in PowerShell, run:
+Use Node.js 22.22.3, pinned in [.nvmrc](.nvmrc). Run these commands from the repository root.
 
-```powershell
-npm ci --legacy-peer-deps
-$env:SHOWCASE_MODE = 'true'
-$env:NODE_OPTIONS = '--openssl-legacy-provider'
-npx --no-install nuxt-ts dev
+```bash
+npm ci
+npm run dev
 ```
 
-Open `http://localhost:3000`. The showcase is enabled by default. In Bash, use `SHOWCASE_MODE=true NODE_OPTIONS=--openssl-legacy-provider npx --no-install nuxt-ts dev`. The OpenSSL option supports this repository’s Webpack 4 toolchain on modern Node versions.
+Open [http://localhost:3000](http://localhost:3000). Showcase mode is enabled by default and uses synthetic data.
 
-These commands invoke the installed Nuxt CLI directly. The `dev`, `build-*`, and `generate-*` scripts in [package.json](package.json) run Yarn before invoking Nuxt, even when launched through npm. For a static showcase, run `npx --no-install nuxt-ts generate` with the same environment settings and serve `dist/`.
+To build the static showcase, set `SHOWCASE_MODE=true` in the build environment and run `npm run generate`. The publish directory is `.output/public/`. Configure the static host to serve directory indexes and use the generated fallback for client-side routes. See the [deployment checklist](MIGRATION.md#deployment-checklist).
 
 ### Connect the original backend
 
-[.env.example](.env.example) lists the environment names. Set the base URL for your environment before starting or building. This example uses the development API.
+Copy [.env.example](.env.example) to `.env` for local configuration. Set `SHOWCASE_MODE=false` and `BASE_URL_DEVELOPMENT` when running the development server. For a production static build, set `SHOWCASE_MODE=false` and `BASE_URL_PRODUCTION` before generation. Rebuild when the mode or API base URL changes. Keep credentials and secrets on the separate backend.
 
-```powershell
-$env:SHOWCASE_MODE = 'false'
-$env:BASE_URL_DEVELOPMENT = 'http://localhost:8000/api/v1'
-$env:NODE_OPTIONS = '--openssl-legacy-provider'
-npx --no-install nuxt-ts dev
-```
-
-Use `BASE_URL_STAGING` or `BASE_URL_PRODUCTION` for the corresponding environment selected by the build command. Return to the showcase by setting `SHOWCASE_MODE=true` or removing the override, then restarting or rebuilding.
-
-For Google sign-in, configure the Google OAuth client ID in the Nuxt auth strategy and register the exact frontend `/social-login` callback for each environment in that OAuth client. The development callback is `http://localhost:3000/social-login`. Replace the existing staging and production callbacks if you deploy under different hostnames. The backend must support the configured `/social-login` code exchange and the user lookup endpoint. Keep any OAuth client secret on that backend.
+Connected Google sign-in is pending verification of the external OAuth exchange and session contract. Connected sign-in, recovery, and writes still require an authorized test backend for end-to-end verification.
 
 ## Walk through the app
 
@@ -80,40 +69,39 @@ In showcase mode, **Client Performance, Lead Attribution, Location KPIs, Lead Tr
 <details>
 <summary>Route reference</summary>
 
-| Area | Routes |
-| --- | --- |
-| Dashboard | `/` |
-| Reporting Hub | `/reports`, `/reports/client-overview`, `/reports/lead-details-report`, `/reports/kpi`, `/reports/statistics`, `/reports/payment-report` |
-| Client Directory | `/client-records`, `/client-records/add`, `/client-records/1`, `/client-records/1/edit` |
-| Client locations and staff | `/client-records/1/locations/1`, `/client-records/1/staff/1` |
-| Location administration | `/all-locations`, `/location-settings`, `/location-settings/add?id=5&name=Riverfront%20Intake` |
-| Website Directory | `/site-records`, `/site-records/1` |
-| Team Members and My Profile | `/users`, `/users/add`, `/users/2/edit`, `/profile` |
-| VPN Access | `/vpn-setup` |
-| Authentication | `/login`, `/social-login`, `/reset-password` |
-| Other routes | `/data-mining` redirects to Lead Trends. `/search` is a placeholder. `/404` displays the error page. |
+| Area                        | Routes                                                                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard                   | `/`                                                                                                                                      |
+| Reporting Hub               | `/reports`, `/reports/client-overview`, `/reports/lead-details-report`, `/reports/kpi`, `/reports/statistics`, `/reports/payment-report` |
+| Client Directory            | `/client-records`, `/client-records/add`, `/client-records/1`, `/client-records/1/edit`                                                  |
+| Client locations and staff  | `/client-records/1/locations/1`, `/client-records/1/staff/1`                                                                             |
+| Location administration     | `/all-locations`, `/location-settings`, `/location-settings/add?id=5&name=Riverfront%20Intake`                                           |
+| Website Directory           | `/site-records`, `/site-records/1`                                                                                                       |
+| Team Members and My Profile | `/users`, `/users/add`, `/users/2/edit`, `/profile`                                                                                      |
+| VPN Access                  | `/vpn-setup`                                                                                                                             |
+| Authentication              | `/login`, `/social-login`, `/reset-password`                                                                                             |
+| Other routes                | `/data-mining` redirects to Lead Trends. `/search` is a placeholder. `/404` displays the error page.                                     |
 
 </details>
 
 ## Quality baseline
 
 ```bash
-npm run lint:js
-npm run lint:style
-npm test -- --runInBand --coverage=false
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run test:coverage
+npm run generate
 ```
 
-The combined `npm run lint` script delegates to Yarn. The duration-formatting suite passes locally (4 cases). ESLint and Stylelint pass locally through `npm run lint`. The [Quality checks workflow](.github/workflows/quality.yml) runs both linters and Jest on pushes and pull requests.
+Vitest runs 14 regression cases for payment duration formatting, showcase API contracts, and authentication routing. Coverage reporting is available for Vue pages and components. The current suites exercise logic and contracts.
+
+The [Quality checks workflow](.github/workflows/quality.yml) runs lint, formatting, type checking, tests, and static generation for pushes and pull requests.
 
 ### Pre-push hook
 
-After installing dependencies, enable the repository's hook once per clone.
-
-```bash
-git config --local core.hooksPath .githooks
-```
-
-The hook runs both linters and Jest before a push. Any failed check blocks the push. GitHub Actions runs the same checks independently.
+`npm ci` prepares the app and installs the tracked hook for local Git clones that have no custom hooks path. If you manage hooks manually, use `git config --local core.hooksPath .githooks` to enable this repository’s hook. The hook runs lint, formatting, type checking, and tests.
 
 ## Known limitations
 
