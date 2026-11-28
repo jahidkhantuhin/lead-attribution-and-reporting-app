@@ -1,2 +1,0 @@
-//# allFunctionsCalledOnLoad
-import"./BoIGozAS.js";import{Ir as e,Yr as t,jr as n}from"#entry";import{t as r}from"./D5Qi4gKU.js";var i=e({__name:`index`,setup(e){return(e,i)=>(t(),n(r,{kind:`staff`}))}});export{i as default};

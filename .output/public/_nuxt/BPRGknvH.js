@@ -1,2 +1,0 @@
-//# allFunctionsCalledOnLoad
-import"./BoIGozAS.js";import{Ir as e,Yr as t,jr as n}from"#entry";import{t as r}from"./CH0m7UbH.js";var i=e({__name:`edit`,setup(e){return(e,i)=>(t(),n(r,{editing:``}))}});export{i as default};

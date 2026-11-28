@@ -19,7 +19,7 @@ export default {
   computed: {
     visibleFields() {
       return this.fields.filter(
-        ({ value }) => value !== null && value !== undefined && value !== ''
+        ({ value }) => value !== null && value !== undefined && value !== '',
       )
     },
   },

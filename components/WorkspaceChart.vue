@@ -27,7 +27,7 @@ export default defineComponent({
   setup(props, { root }) {
     const { $vuetify } = root as typeof root & { $vuetify: Framework }
     const chartHeight = computed(() =>
-      $vuetify.breakpoint.xs ? Math.min(320, props.height) : props.height
+      $vuetify.breakpoint.xs ? Math.min(320, props.height) : props.height,
     )
     const chartOptions = computed(() => {
       const dark = $vuetify.theme.dark

@@ -25,11 +25,8 @@ export default {
         },
         enableOrientation: true,
         enableResize: true,
-      })
+      }),
     )
-  },
-  beforeDestroy() {
-    this.dispose()
   },
   beforeUnmount() {
     this.dispose()
