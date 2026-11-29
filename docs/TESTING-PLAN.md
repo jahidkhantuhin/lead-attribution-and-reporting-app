@@ -60,3 +60,9 @@ The [bug and discrepancy log](BUGS-FOUND.md) records observed behavior that need
 The Axios suites exercise synthetic HTTP responses, connected credential configuration, CSRF and login ordering, 401 handling, and error propagation. Timeout behavior is characterized with a simulated transport rejection. The client has no default request timeout or automatic retry policy. The store tests cover loading, empty results, errors, selected records, and in-memory session and workspace reset.
 
 The same assertions check representative user-list and daily KPI envelopes in both modes. Session identity is top-level in showcase mode and nested in the connected fixture. These checks describe the fixture contract. Live backend parity remains open.
+
+## Phase 4A page integration
+
+The Nuxt suite mounts the report pages with the app router and Vuetify. It checks URL-driven requests, date edits, loading, empty and failure states, report permissions, and the anonymous session redirect. Lead Trends uses a chart stub to verify the series and axis categories passed to the chart. Scorer Payments exercises the workbook upload action through the showcase adapter. The suite also exercises team member, client, and nested location creation, plus location assignment, using synthetic data.
+
+Labelled inputs, button names, tab selection and the KPI loading status have targeted DOM assertions. Browser focus behavior and a full accessibility scan remain outside this checkpoint.
