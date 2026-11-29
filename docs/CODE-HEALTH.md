@@ -69,3 +69,11 @@ Priority weighs business impact, path-level change frequency, and behavioral com
 - The implemented export path posts a workbook payload to `/reports/upload` and receives a URL. Is there a separate CSV workflow to preserve, or should the test plan treat workbook export as the current product contract?
 - What timeout and retry behavior does the connected backend expect? Include read versus write operations in that decision.
 - Dependency advisories and version drift need an isolated metadata review. Historical secrets, dynamic unused-code detection, repeated-request measurements, automated accessibility testing, and bundle attribution remain open. No production endpoints were used.
+
+## Phase 2B checkpoint
+
+`formatReportRange` now reuses two UTC date formatters for short and full labels. The Phase 2A assertions passed unchanged, including the date and workbook suites under `America/New_York`. The clean install, pre-push hook, Nuxt runtime test, Chromium smoke test, and static builds passed on Node 26.13.1.
+
+A temporary Chromium check opened all 57 showcase routes in both showcase and mocked connected mode, including a filtered Lead Attribution report. The connected run fulfilled 148 HTTP requests with local fixtures. Live API behavior remains unverified.
+
+This change affected only private formatting. Public renames and dead-code deletions totaled zero. Component extraction stays deferred until integration tests cover the affected interactions. The behavior discrepancies remain tracked in the [bug log](BUGS-FOUND.md).

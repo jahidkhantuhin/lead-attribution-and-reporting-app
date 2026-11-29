@@ -7,6 +7,19 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
 })
 
+const shortUtcDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  month: 'short',
+  day: 'numeric',
+})
+
+const fullUtcDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+})
+
 function dateKey(date: Date) {
   const parts = dateFormatter.formatToParts(date)
   const read = (type: Intl.DateTimeFormatPartTypes) =>
@@ -35,24 +48,17 @@ export function getReportRange(period: ReportPeriod, now = new Date()) {
 
 export function formatReportRange(start: string, end: string) {
   const first = new Date(start + 'T00:00:00Z')
+  if (start === end) return fullUtcDate.format(first)
+
   const last = new Date(end + 'T00:00:00Z')
-  const format = (date: Date, options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...options }).format(
-      date,
-    )
-  const full = { month: 'short', day: 'numeric', year: 'numeric' } as const
-  if (start === end) return format(first, full)
   const sameYear = first.getUTCFullYear() === last.getUTCFullYear()
   const sameMonth = sameYear && first.getUTCMonth() === last.getUTCMonth()
-  const startLabel = format(
-    first,
-    sameYear ? { month: 'short', day: 'numeric' } : full,
-  )
+  const startLabel = (sameYear ? shortUtcDate : fullUtcDate).format(first)
   return (
     startLabel +
     '–' +
     (sameMonth
       ? last.getUTCDate() + ', ' + last.getUTCFullYear()
-      : format(last, full))
+      : fullUtcDate.format(last))
   )
 }
