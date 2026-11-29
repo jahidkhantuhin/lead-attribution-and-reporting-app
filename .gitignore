@@ -69,6 +69,8 @@ typings/
 .nuxt
 .nitro
 .output
+playwright-report/
+test-results/
 
 # Nuxt generate
 dist

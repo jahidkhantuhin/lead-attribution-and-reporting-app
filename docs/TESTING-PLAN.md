@@ -1,6 +1,36 @@
 # LeadLens testing plan
 
-Keep Vitest. The existing tests use the Node environment even though their directory is named `test/nuxt/`. Phase 1 will verify compatible package versions and configure explicit unit and Nuxt runtime projects, with Playwright as a separate E2E tier. [Nuxt testing guide](https://nuxt.com/docs/4.x/getting-started/testing)
+Vitest 5.1.2 remains the runner. The existing characterization suites moved unchanged from `test/nuxt/` to the Node-based `test/unit/` project. The `test/nuxt/` project now runs the Nuxt runtime, and Playwright runs browser tests from `test/e2e/`. [Nuxt testing guide](https://nuxt.com/docs/4.x/getting-started/testing)
+
+## Run the suite
+
+Use the Node version in `.nvmrc`. Run the following from the repository root.
+
+```sh
+npm ci --include=dev --include=optional
+npm test
+npm run test:unit
+npm run test:nuxt
+npm run test:coverage
+npx --no-install playwright install chromium
+npm run test:e2e
+```
+
+Use `npm run test:watch` for iterative Vitest runs. Playwright builds the static showcase and serves it locally on port 4173. It writes screenshots and traces when a test fails. The shared pre-push command runs lint, formatting, type checking, and the fast unit suite. The existing `quality` job also runs Nuxt runtime tests and static generation. A separate `e2e` job installs Chromium and runs Playwright.
+
+## Development dependencies
+
+| Dependency                | Purpose                                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `@nuxt/test-utils@4.4.0`  | Nuxt runtime project and official mounting helper. Its peer range accepts Vitest 5.           |
+| `@vue/test-utils@2.6.0`   | Vue mounting peer for Nuxt's runtime utilities.                                               |
+| `happy-dom@21.0.4`        | DOM environment for fast Nuxt runtime tests. Browser-specific behavior belongs in Playwright. |
+| `msw@3.0.8`               | Explicit synthetic HTTP handlers and rejection of unhandled requests.                         |
+| `@playwright/test@1.65.1` | Chromium browser runner, network routing, failure screenshots, and traces.                    |
+
+All additions are development dependencies. Keep application imports separate from the test helpers. The `.nuxtrc` marker records the Nuxt test-utils setup version.
+
+The lockfile comparison found 56 new dev-only entries and no changes to existing package entries. The install reported 13 moderate advisories, up from nine at the discovery baseline. Package-level triage remains open for the dependency hardening phase.
 
 | Tier           | Scope                                                                                                                                                                 |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -9,8 +39,12 @@ Keep Vitest. The existing tests use the Node environment even though their direc
 | Nuxt runtime   | Mount major reports and forms with Pinia, Vuetify, and routing. Query by role or label. Verify permissions, validation, loading, URL updates, and chart props.        |
 | E2E            | Run deterministic browser journeys for report filtering and drill-down, export, record edits, and permission boundaries.                                              |
 
-Fail tests on unmocked network requests, including during browser runs. Use reserved example domains and synthetic IDs and names. Simulate connected-mode service responses through the application's normal boundaries. Give failures readable assertions and keep traces for browser failures. Test export against the implemented workbook and upload contract pending clarification about CSV.
+Vitest starts an MSW server per test file and fails a test if it attempts an unmocked request, even when application code catches the request failure. Import `mockServer` from `test/support/block-network.ts` to register handlers. The browser fixtures allow the local Playwright app origin, reject unexpected browser HTTP and WebSocket connections, and block browser service workers. They also intercept HTTP from the Playwright test worker. Import the shared `test` from `test/e2e/fixtures.ts` so the guards run. The servers start in showcase mode with the placeholder environment example.
 
-Phase 0 uses the existing CI gate. Phase 1 adds the projects, test helpers, and coverage reports. Phases 2A, 3A, and 4A establish behavior before their respective refactor checkpoints. Phase 5 adds browser journeys. Phase 6 considers measured coverage ratchets and safety checks. Phase 7 closes the documentation gaps.
+Use reserved example domains and synthetic IDs and names. The support directory has a client factory, envelope builder, fake-clock helper, and Nuxt mount helper that reuses the app's router, Pinia, and Vuetify. Simulate connected-mode service responses through the application's normal boundaries. Test export against the implemented workbook and upload contract pending clarification about CSV.
+
+Phase 1 adds one smoke test per new tier and verifies the HTTP mock harness. Phases 2A, 3A, and 4A establish behavior before their respective refactor checkpoints. Phase 5 adds browser journeys. Phase 6 considers measured coverage ratchets and safety checks. Phase 7 closes the documentation gaps.
 
 Live OAuth, connected production writes, third-party chart or component internals, and visual redesign are outside the suite. The current Vue-only coverage report is not a proxy for service logic coverage. Add thresholds only after measuring the relevant code. Keep bug fixes separate from refactors, and document surprising behavior before changing it.
+
+The Phase 1 baseline is 16 unit tests, one Nuxt runtime test, and one Chromium smoke test. V8 reported 0.27% Vue statement coverage across the current inclusion patterns. Phase 1 leaves the coverage scope unchanged.
