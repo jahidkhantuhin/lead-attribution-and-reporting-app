@@ -48,3 +48,9 @@ Phase 1 adds one smoke test per new tier and verifies the HTTP mock harness. Pha
 Live OAuth, connected production writes, third-party chart or component internals, and visual redesign are outside the suite. The current Vue-only coverage report is not a proxy for service logic coverage. Add thresholds only after measuring the relevant code. Keep bug fixes separate from refactors, and document surprising behavior before changing it.
 
 The Phase 1 baseline is 16 unit tests, one Nuxt runtime test, and one Chromium smoke test. V8 reported 0.27% Vue statement coverage across the current inclusion patterns. Phase 1 leaves the coverage scope unchanged.
+
+## Phase 2A characterization
+
+The unit suite covers report calendar boundaries, filter coercion, metric aggregation, payment rounding, workbook structures, auth and record policy helpers, and KPI request mapping with a synthetic Axios adapter. The workbook checks use the current report payloads. A separate CSV workflow remains an open product question.
+
+The [bug and discrepancy log](BUGS-FOUND.md) records observed behavior that needs a decision. Matching assertions preserve those results through the Phase 2B refactor until a separate bug-fix change is approved.

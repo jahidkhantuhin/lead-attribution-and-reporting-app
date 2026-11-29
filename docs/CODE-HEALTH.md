@@ -60,6 +60,8 @@ Priority weighs business impact, path-level change frequency, and behavioral com
 
 ## Open questions
 
+- Phase 2A reproduced three discrepancies that need a decision before behavior changes. Confirm the Facebook unscored-call source, the leap-year February averaging rule, and where impossible date queries should be rejected. See the [bug and discrepancy log](BUGS-FOUND.md).
+
 - Is `useUsersStore` consumed through generated imports or another integration? A direct source search found only its declaration. Classify deletion as NEEDS APPROVAL until that is confirmed.
 - Client Performance, Location KPIs, Lead Attribution, Lead Trends, and Scorer Payments each synchronize report filters with the URL. Review their differing query shapes and watch timing before extracting shared code or concluding that requests are duplicated.
 
