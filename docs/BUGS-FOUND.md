@@ -29,3 +29,13 @@
 - **Actual** It returns the date because the string matches the expected shape.
 - **Suggested fix** First confirm where validation belongs. If the helper owns it, validate the calendar day as well as the string format.
 - **Status** Awaiting approval. No live API impact was verified.
+
+## US-01 · Overlapping user-list requests can replace newer results
+
+- **Severity** Medium if callers issue overlapping searches or pagination requests.
+- **Location** `fetchUsers` in `app/stores/users.ts`.
+- **Reproduce** Request pages 1 and 2, then resolve page 2 before page 1.
+- **Expected** If the latest request owns the list, page 2 remains visible.
+- **Actual** Loading clears when page 2 resolves, and the later page 1 response replaces the rows.
+- **Suggested fix** Confirm the store's callers and guard against out-of-order responses if the latest request should win.
+- **Status** Characterized in isolation. Current UI impact remains unverified.

@@ -54,3 +54,9 @@ The Phase 1 baseline is 16 unit tests, one Nuxt runtime test, and one Chromium s
 The unit suite covers report calendar boundaries, filter coercion, metric aggregation, payment rounding, workbook structures, auth and record policy helpers, and KPI request mapping with a synthetic Axios adapter. The workbook checks use the current report payloads. A separate CSV workflow remains an open product question.
 
 The [bug and discrepancy log](BUGS-FOUND.md) records observed behavior that needs a decision. Matching assertions preserve those results through the Phase 2B refactor until a separate bug-fix change is approved.
+
+## Phase 3A data-layer contracts
+
+The Axios suites exercise synthetic HTTP responses, connected credential configuration, CSRF and login ordering, 401 handling, and error propagation. Timeout behavior is characterized with a simulated transport rejection. The client has no default request timeout or automatic retry policy. The store tests cover loading, empty results, errors, selected records, and in-memory session and workspace reset.
+
+The same assertions check representative user-list and daily KPI envelopes in both modes. Session identity is top-level in showcase mode and nested in the connected fixture. These checks describe the fixture contract. Live backend parity remains open.

@@ -60,6 +60,8 @@ Priority weighs business impact, path-level change frequency, and behavioral com
 
 ## Open questions
 
+- Confirm which current callers use `useUsersStore` before changing overlapping list requests. Phase 3A reproduced stale replacement in the store, but its impact on the current UI remains unverified. See [US-01](BUGS-FOUND.md#us-01--overlapping-user-list-requests-can-replace-newer-results).
+
 - Phase 2A reproduced three discrepancies that need a decision before behavior changes. Confirm the Facebook unscored-call source, the leap-year February averaging rule, and where impossible date queries should be rejected. See the [bug and discrepancy log](BUGS-FOUND.md).
 
 - Is `useUsersStore` consumed through generated imports or another integration? A direct source search found only its declaration. Classify deletion as NEEDS APPROVAL until that is confirmed.
