@@ -66,3 +66,9 @@ The same assertions check representative user-list and daily KPI envelopes in bo
 The Nuxt suite mounts the report pages with the app router and Vuetify. It checks URL-driven requests, date edits, loading, empty and failure states, report permissions, and the anonymous session redirect. Lead Trends uses a chart stub to verify the series and axis categories passed to the chart. Scorer Payments exercises the workbook upload action through the showcase adapter. The suite also exercises team member, client, and nested location creation, plus location assignment, using synthetic data.
 
 Labelled inputs, button names, tab selection and the KPI loading status have targeted DOM assertions. Browser focus behavior and a full accessibility scan remain outside this checkpoint.
+
+## Phase 5 browser journeys
+
+The Chromium suite runs the dashboard smoke test alongside four showcase journeys: sign in and follow the requested destination, update attribution dates and open a lead record, resolve the local export file, and edit a client. The journey dates use a fixed browser clock, and edits use the in-memory showcase adapter. The export fixture is a local text file served in place of a connected Drive upload. Permission denial is covered by the Nuxt integration suite because showcase sign-in grants the seeded administrator session.
+
+Run with `npm run test:e2e`. The existing GitHub Actions browser job runs the same command. Playwright retains screenshots and traces on failure. The pre-push hook continues to run the fast quality checks.
