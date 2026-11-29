@@ -1,6 +1,6 @@
-# LeadLens Docker plan
+# LeadLens Docker guide
 
-Phases 0–4 working draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
+The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
 
 ## Node and npm
 
@@ -30,7 +30,7 @@ Nuxt resolves these values into public runtime config during generation. The sta
 
 ## Stages and ports
 
-| Stage or service         | Plan                                                                                                                                                                                                                                                                |
+| Stage or service         | Purpose                                                                                                                                                                                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `base` and `deps`        | Use the pinned Node image and install from the npm lockfile with a BuildKit npm cache. The project `prepare` script needs the Nuxt source, so separate the dependency install from project preparation and explicitly verify the lifecycle steps used by the image. |
 | `dev`                    | Run Nuxt as the non-root `node` user, bind to `0.0.0.0:3000`, and use Compose Watch for source and configuration updates. Rebuild on lockfile or manifest changes. Host port 3000 by default.                                                                       |
@@ -50,6 +50,23 @@ Run `docker compose --profile dev up --build --watch dev` for Nuxt at `http://lo
 Both ports are published on the host loopback interface. Override them with `HOST_PORT_WEB` or `HOST_PORT_DEV` in your shell or optional local `.env`. Docker Compose can start both services without that file. The web health check uses Nginx's `/healthz`, and the dev health check requests the Nuxt homepage.
 
 For connected mode, set `SHOWCASE_MODE=false` and the appropriate public API base URL in your shell or optional local `.env`. For `web`, use `BASE_URL_PRODUCTION` and rebuild with `docker compose up --build web`. For `dev`, use `BASE_URL_DEVELOPMENT` and recreate the dev service so it reads the new environment. A browser on the same host can reach a host API through its published `localhost` port. If a process inside the container needs to reach that host API, use `host.docker.internal` on Docker Desktop where available. Configure the external API to accept the UI's origin.
+
+## Windows and WSL2
+
+Docker Desktop must be running in Linux container mode. If you work from WSL2, enable Docker Desktop integration for your distro and keep the checkout in the distro's filesystem, such as `~/projects/lead-attribution-and-reporting-app`. This keeps source reads and file-watch events on the Linux side. Open that checkout from your WSL terminal or editor. [Docker Desktop WSL2 best practices](https://docs.docker.com/desktop/features/wsl/best-practices/)
+
+## Troubleshooting
+
+| Symptom                         | What to check                                                                                                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Port already in use             | Stop the other local service or set `HOST_PORT_WEB` or `HOST_PORT_DEV` in your optional `.env`. Use the updated port in your browser.                                                                        |
+| Docker engine unavailable       | Start Docker Desktop and wait for `docker version` to show both **Client** and **Server**. On Windows, a missing `dockerDesktopLinuxEngine` pipe indicates the Linux engine is unavailable to the CLI.       |
+| Source edits are slow to appear | Start the dev service with `--watch`. On WSL2, use the distro filesystem instead of a Windows-mounted drive.                                                                                                 |
+| Dependencies changed            | Compose Watch rebuilds the dev image on manifest or lockfile changes. To rebuild manually, use the same dev quick-start command with `--build`. For the static service, use `docker compose up --build web`. |
+
+## Future server runtime
+
+Nginx is the production stage because the current app generates a static client and connected mode uses a separate API. If LeadLens later needs server-side AI features, a server build could replace the static generation command with a Nuxt server build and replace the Nginx stage with a non-root Node runtime serving the Nitro output.
 
 ## Verification and remaining decisions
 
@@ -74,6 +91,10 @@ Phase 4 parsed the workflow as YAML and checked the triggers, job, Node setup, a
 - A clean Linux install, the exact pre-push script, and static generation passed on Node 26.13.1 and npm 11.20.0. The hook passed all 15 tests.
 - Docker reported image sizes of 973 MB for `dev`, 1,014 MB for `build`, and 94 MB for `prod` on Linux amd64.
 - Phase 3 validated both Compose profiles and optional dotenv overrides with synthetic settings. In an isolated copy with no dotenv file, `web` was the only default service and became healthy on port 8080. The dev profile became healthy on port 3000. A temporary Vue edit synced to the running container, generated a Vite HMR update, and was restored byte for byte. Both Compose projects came down successfully.
+- Phase 5 verified the native Windows quick start on Node 26.13.1, plain `docker compose up`, and the documented Compose Watch startup. The static web rebuild also embedded a synthetic API URL and switched showcase mode off. That check made requests only to the local Nginx service. Lint, formatting, type checking, all 15 tests, the coverage command, and static generation passed. The Node version manager commands and WSL2-specific setup were not exercised.
 - Hadolint was unavailable. Hosted CI and connected API behavior remain unverified.
 - Proposed for later approval: `engine-strict=true` in a project `.npmrc`. It enforces the engine range during install and can block contributors until they select a compatible Node version.
-- A Node runtime image for future server-side features, Docker-based CI, a Playwright container, Kubernetes, Helm, dev containers, multi-architecture builds, signing, registries, and extra services are outside this plan.
+
+## Scope
+
+This setup covers the existing static showcase and Nuxt development workflow. A server runtime for AI features, Docker-based CI, a Playwright container, image scanning and signing, Kubernetes, Helm, dev containers, multi-architecture builds, registry publishing, and additional backing services are future work.

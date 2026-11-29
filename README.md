@@ -39,22 +39,49 @@ Nuxt pages and Vuetify components use shared services and Pinia for records and 
 - **Keep demo changes in memory.** The local adapter resets supported record changes and the synthetic session on a full page load. This makes each fresh visit start from the same fixtures.
 - **Delegate connected auth and persistence to the backend.** The Nuxt 4 session service and Pinia handle frontend session state. The external API owns session validation, authorization, and durable writes. The repository contains the frontend only.
 
-## Getting started
+## Quick start
 
-Use Node.js 26.13.1, pinned in [.nvmrc](.nvmrc). Run these commands from the repository root.
+Run either path from the repository root. The default showcase uses synthetic data and needs no `.env` file or API credentials.
+
+### A. Run locally without Docker
+
+Use Node.js 26.13.1, pinned in [.nvmrc](.nvmrc). If you already have that version active, start with `node --version`. With Unix nvm, run `nvm use`. With nvm-windows, use `nvm use 26.13.1` after installing that version.
 
 ```bash
+node --version
 npm ci --include=dev --include=optional
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Showcase mode is enabled by default and uses synthetic data.
 
+### B. Run with Docker Compose
+
+Start Docker Desktop or Docker Engine with the Compose plugin, then run:
+
+```bash
+docker compose up
+```
+
+Open [http://localhost:8080](http://localhost:8080). Press Ctrl+C, then run `docker compose down` to remove the project containers and network.
+
+For development with hot reload, open [http://localhost:3000](http://localhost:3000) after running:
+
+```bash
+docker compose --profile dev up --build --watch dev
+```
+
+Press Ctrl+C and run `docker compose --profile dev down` when finished. See the [Docker guide](docs/DOCKER.md) for port overrides, Windows and WSL2 setup, and troubleshooting.
+
+### Generate the static site
+
 To build the static showcase, set `SHOWCASE_MODE=true` in the build environment and run `npm run generate`. The publish directory is `.output/public/`. Configure the static host to serve directory indexes and use the generated fallback for client-side routes. See the [deployment checklist](MIGRATION.md#deployment-checklist).
 
 ### Connect the original backend
 
 Copy [.env.example](.env.example) to `.env` for local configuration. Set `SHOWCASE_MODE=false` and `BASE_URL_DEVELOPMENT` when running the development server. For a production static build, set `SHOWCASE_MODE=false` and `BASE_URL_PRODUCTION` before generation. Rebuild when the mode or API base URL changes. Keep credentials and secrets on the separate backend.
+
+With Docker, the same optional `.env` configures the dev profile. Recreate the dev container after changing it. For the static web service, run `docker compose up --build web` after changing the mode or public API URL so Nuxt can bake the values into the new image.
 
 Connected Google sign-in is pending verification of the external OAuth exchange and session contract. Connected sign-in, recovery, and writes still require an authorized test backend for end-to-end verification.
 
@@ -95,7 +122,7 @@ npm run test:coverage
 npm run generate
 ```
 
-Vitest runs 14 regression cases for payment duration formatting, showcase API contracts, and authentication routing. Coverage reporting is available for Vue pages and components. The current suites exercise logic and contracts.
+Vitest runs 15 regression cases for payment duration formatting, showcase API contracts, and authentication routing. Coverage reporting is available for Vue pages and components. The current suites exercise logic and contracts, so the Vue-only coverage report currently shows 0% statement coverage.
 
 The [Quality checks workflow](.github/workflows/quality.yml) runs lint, formatting, type checking, tests, and static generation for pushes and pull requests.
 
