@@ -1,6 +1,6 @@
 # LeadLens Docker plan
 
-Phases 0–3 working draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
+Phases 0–4 working draft. The default target is a configuration-free, static showcase served by Nginx. The optional development target runs Nuxt with hot reload. LeadLens uses an external API in connected mode and needs no database or other backing service.
 
 ## Node and npm
 
@@ -52,6 +52,18 @@ Both ports are published on the host loopback interface. Override them with `HOS
 For connected mode, set `SHOWCASE_MODE=false` and the appropriate public API base URL in your shell or optional local `.env`. For `web`, use `BASE_URL_PRODUCTION` and rebuild with `docker compose up --build web`. For `dev`, use `BASE_URL_DEVELOPMENT` and recreate the dev service so it reads the new environment. A browser on the same host can reach a host API through its published `localhost` port. If a process inside the container needs to reach that host API, use `host.docker.internal` on Docker Desktop where available. Configure the external API to accept the UI's origin.
 
 ## Verification and remaining decisions
+
+### CI runtime alignment
+
+The `Quality checks` workflow's `quality` job runs directly on `ubuntu-latest` on pushes and pull requests. It already uses `actions/setup-node@v7` with `node-version-file: .nvmrc` and `cache: npm`. The Node version in `.nvmrc` matches the Docker build argument and satisfies both engine declarations. The workflow and pre-push hook use the same check script. Both workflow actions are on their current stable major. [Checkout releases](https://github.com/actions/checkout/releases) · [Setup Node releases](https://github.com/actions/setup-node/releases)
+
+After pushing, confirm that GitHub reports Node 26.13.1 in the setup and pre-push logs and that the install, quality checks, and static showcase build all pass. The local replay validates the commands, while GitHub verifies runner setup and npm caching.
+
+A small optional consistency check could compare `.nvmrc` with the Docker argument and verify that the pin satisfies the manifest's Node engine range. Adding it requires approval. This repository currently has no Dependabot or Renovate configuration.
+
+Phase 4 parsed the workflow as YAML and checked the triggers, job, Node setup, and npm cache settings. Actionlint was unavailable. On Windows, the clean install, shared pre-push script, all 15 tests, and static generation passed on Node 26.13.1 with npm 11.20.0. Both Compose configurations validated without dotenv. Docker runtime checks were not rerun because the local engine was unreachable.
+
+### Local checks
 
 - A clean lockfile install passed in an isolated Windows checkout using Node 26.13.0 and npm 12.2.1. The exact pre-push script used by CI passed ESLint, Stylelint, Prettier, Nuxt type checking, and all 15 Vitest tests. Static showcase generation passed and wrote 57 directory indexes plus the `200.html` and `404.html` fallbacks. The Lead Attribution route was confirmed in the output.
 - Phase 1 repeated the clean install, pre-push script, and showcase generation on Node 26.13.1 with its bundled npm 11.20.0. All checks passed, including 15 Vitest tests. The build again produced 57 directory indexes and both fallbacks.
