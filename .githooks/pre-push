@@ -6,7 +6,7 @@ npm run lint:js || status=1
 npm run lint:style || status=1
 npm run format:check || status=1
 npm run typecheck || status=1
-npm test -- --no-file-parallelism || status=1
+npm run test:unit -- --no-file-parallelism || status=1
 
 if [ "$status" -ne 0 ]; then
   echo 'Push blocked because a quality check failed.' >&2

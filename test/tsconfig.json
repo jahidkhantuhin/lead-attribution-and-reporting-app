@@ -1,0 +1,12 @@
+{
+  "extends": "../.nuxt/tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "../.nuxt/nuxt.d.ts",
+    "./**/*.ts",
+    "../vitest.config.ts",
+    "../playwright.config.ts"
+  ]
+}

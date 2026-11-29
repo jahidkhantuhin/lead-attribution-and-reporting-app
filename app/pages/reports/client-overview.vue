@@ -65,9 +65,7 @@ const applied = ref<{
   manager: null,
 })
 
-const allowed = computed(
-  () => session.isAllowed('create report') || !session.isAllowed('vpn access'),
-)
+const { canViewReport: allowed } = useReportAccess()
 const canApply = computed(() =>
   comparing.value
     ? Boolean(reference.value && comparison.value)

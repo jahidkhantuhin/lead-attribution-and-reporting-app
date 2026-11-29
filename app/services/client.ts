@@ -7,6 +7,10 @@ interface ClientOptions {
   onUnauthorized: () => void
 }
 
+function shouldHandleUnauthorized(status?: number, requestUrl?: string) {
+  return status === 401 && !requestUrl?.includes('noswal')
+}
+
 export function createApiClient({
   baseURL,
   showcaseAdapter,
@@ -43,14 +47,17 @@ export function createApiClient({
 
   client.interceptors.response.use(
     (response) => {
-      if (response.status === 401 && !response.config.url?.includes('noswal')) {
+      if (shouldHandleUnauthorized(response.status, response.config.url)) {
         onUnauthorized()
       }
       return response
     },
     (error: unknown) => {
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        if (!error.config?.url?.includes('noswal')) onUnauthorized()
+      if (
+        axios.isAxiosError(error) &&
+        shouldHandleUnauthorized(error.response?.status, error.config?.url)
+      ) {
+        onUnauthorized()
       }
       return Promise.reject(error)
     },

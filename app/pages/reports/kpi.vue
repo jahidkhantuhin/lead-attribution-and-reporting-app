@@ -50,9 +50,7 @@ const resultGroup = ref<'daily' | 'month'>('month')
 const resultDates = ref<string[]>([])
 const busy = ref(false)
 const failed = ref(false)
-const canReport = computed(
-  () => session.isAllowed('create report') || !session.isAllowed('vpn access'),
-)
+const { canViewReport: canReport } = useReportAccess()
 const canApply = computed(
   () =>
     clientId.value !== null &&

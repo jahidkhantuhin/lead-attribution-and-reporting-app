@@ -122,7 +122,7 @@ npm run test:coverage
 npm run generate
 ```
 
-Vitest runs 15 regression cases for payment duration formatting, showcase API contracts, and authentication routing. Coverage reporting is available for Vue pages and components. The current suites exercise logic and contracts, so the Vue-only coverage report currently shows 0% statement coverage.
+Vitest covers payment duration formatting, showcase API contracts, and authentication routing. The Nuxt and Chromium smoke tests verify that the app can mount and open in a browser. See the [testing plan](docs/TESTING-PLAN.md) for test tiers, commands, and the Vue-only coverage baseline.
 
 The [Quality checks workflow](.github/workflows/quality.yml) runs lint, formatting, type checking, tests, and static generation for pushes and pull requests.
 

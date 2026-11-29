@@ -54,9 +54,7 @@ const view = ref<DetailKey | 'all'>('all')
 const search = ref('')
 const expanded = ref<ReturnType<typeof leadRows>[number]>()
 const openDetail = ref(false)
-const allowed = computed(
-  () => session.isAllowed('create report') || !session.isAllowed('vpn access'),
-)
+const { canViewReport: allowed } = useReportAccess()
 const canApply = computed(
   () =>
     clientId.value &&
