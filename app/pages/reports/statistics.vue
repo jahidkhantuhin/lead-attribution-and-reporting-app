@@ -22,7 +22,6 @@ useWorkspaceStore().setPageHeading({
     { text: title, to: '', disabled: true },
   ],
 })
-const session = useSessionStore()
 const { $api } = useNuxtApp()
 const route = useRoute()
 const router = useRouter()
@@ -40,9 +39,7 @@ const response = ref<TrendReport>({})
 const loading = ref(false)
 const loaded = ref(false)
 const failure = ref(false)
-const allowed = computed(
-  () => session.isAllowed('create report') || !session.isAllowed('vpn access'),
-)
+const { canViewReport: allowed } = useReportAccess()
 const graph = computed(() => buildTrends(response.value))
 const label = computed(() =>
   dates.value[0]

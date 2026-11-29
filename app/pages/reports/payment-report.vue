@@ -43,9 +43,7 @@ const scorerId = ref<number | null>(null)
 const dates = ref<string[]>([])
 const selected = ref<{ id: number; from: string; to: string }>()
 const report = ref<PaymentReport>({ ratings: [], pay_rate: 0 })
-const canReport = computed(
-  () => session.isAllowed('create report') || !session.isAllowed('vpn access'),
-)
+const { canViewReport: canReport } = useReportAccess()
 const canApply = computed(
   () =>
     scorerId.value !== null &&
