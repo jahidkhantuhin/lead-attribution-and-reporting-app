@@ -72,3 +72,14 @@ Labelled inputs, button names, tab selection and the KPI loading status have tar
 The Chromium suite runs the dashboard smoke test alongside four showcase journeys: sign in and follow the requested destination, update attribution dates and open a lead record, resolve the local export file, and edit a client. The journey dates use a fixed browser clock, and edits use the in-memory showcase adapter. The export fixture is a local text file served in place of a connected Drive upload. Permission denial is covered by the Nuxt integration suite because showcase sign-in grants the seeded administrator session.
 
 Run with `npm run test:e2e`. The existing GitHub Actions browser job runs the same command. Playwright retains screenshots and traces on failure. The pre-push hook continues to run the fast quality checks.
+
+## Phase 6 coverage thresholds
+
+Run `npm run test:coverage -- --no-file-parallelism` to collect both Vitest projects and enforce these directory thresholds. The quality job runs this command. Browser tests run separately and do not contribute to these figures.
+
+| Directory      | Statements | Branches | Functions | Lines  |
+| -------------- | ---------- | -------- | --------- | ------ |
+| `app/services` | 77.80%     | 64.20%   | 71.92%    | 78.85% |
+| `app/stores`   | 94.11%     | 63.15%   | 92.00%    | 94.00% |
+
+These floors come from the measured suite. Raise them as additional behavior is covered.

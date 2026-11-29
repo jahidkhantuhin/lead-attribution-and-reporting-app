@@ -46,7 +46,26 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['app/components/**/*.vue', 'app/pages/**/*.vue'],
+      include: [
+        'app/components/**/*.vue',
+        'app/pages/**/*.vue',
+        'app/services/**/*.ts',
+        'app/stores/**/*.ts',
+      ],
+      thresholds: {
+        'app/services/**/*.ts': {
+          statements: 77.8,
+          branches: 64.2,
+          functions: 71.92,
+          lines: 78.85,
+        },
+        'app/stores/**/*.ts': {
+          statements: 94.11,
+          branches: 63.15,
+          functions: 92,
+          lines: 94,
+        },
+      },
     },
   },
 })

@@ -79,3 +79,19 @@ Priority weighs business impact, path-level change frequency, and behavioral com
 A temporary Chromium check opened all 57 showcase routes in both showcase and mocked connected mode, including a filtered Lead Attribution report. The connected run fulfilled 148 HTTP requests with local fixtures. Live API behavior remains unverified.
 
 This change affected only private formatting. Public renames and dead-code deletions totaled zero. Component extraction stays deferred until integration tests cover the affected interactions. The behavior discrepancies remain tracked in the [bug log](BUGS-FOUND.md).
+
+## Phase 6 hardening
+
+| Area                       | Finding and decision                                                                                                                                                                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coverage                   | SAFE. Enforce the measured Vitest baselines for `app/services` and `app/stores` in the existing quality job. Unit and Nuxt tests both contribute. Keep the Vue coverage report for visibility.                                                                          |
+| Console logging            | SAFE. ESLint rejects console calls in active TypeScript and Vue app files. Tooling scripts retain their command-line diagnostics.                                                                                                                                       |
+| Secrets                    | LOG ONLY. The working tree and locally available Git history had no matches for the targeted Google API key, GitHub token, AWS access key ID, and private-key patterns. A dedicated scanner was unavailable, so the result is limited to those patterns and local refs. |
+| Session and errors         | LOG ONLY. The bearer token is in Pinia memory, and the active app has no direct Web Storage or `v-html` usage. Sampled report and form errors use fixed messages. Connected cookie attributes and backend error contracts need separate verification.                   |
+| Dependency audit           | NEEDS APPROVAL. The registry audit reported 13 moderate package entries tracing to `glob` and `minimatch`. Its suggested Nuxt and Vue Test Utils changes are downgrades from the pinned versions. Keep the lockfile until a compatible resolution can be verified.      |
+| Bundle and repeat requests | LOG ONLY. Vite still reports chunks above 500 kB. Measure route-level transfer and chart behavior before lazy loading. Request deduplication needs concurrency and failure coverage so it preserves results and refresh behavior.                                       |
+| Type and naming rules      | LOG ONLY. Nuxt already enables strict TypeScript. Broader naming rules and additional compiler flags need a focused review of existing domain names and backend fields.                                                                                                 |
+
+The direct dependency version check surfaced TypeScript 7.0.2 as a major upgrade from 6.0.3. It surfaced no patch or minor upgrades for the pinned direct dependencies.
+
+Open questions include where connected errors should be reported, which dependency remediation the deployment can accept, and which route has the highest measured bundle cost. A global error handler, dependency overrides, and mutation testing remain deferred.

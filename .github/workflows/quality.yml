@@ -19,8 +19,8 @@ jobs:
       - run: npm ci --include=dev --include=optional
       - name: Run lint and tests
         run: sh .githooks/pre-push
-      - name: Run Nuxt runtime tests
-        run: npm run test:nuxt -- --no-file-parallelism
+      - name: Run unit and Nuxt runtime tests with coverage
+        run: npm run test:coverage -- --no-file-parallelism
       - name: Generate static showcase
         env:
           SHOWCASE_MODE: 'true'
