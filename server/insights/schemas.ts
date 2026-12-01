@@ -1,10 +1,8 @@
 import { z } from 'zod'
 
+export const idString = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)
 export const id = z
-  .union([
-    z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
-    z.number().int().nonnegative(),
-  ])
+  .union([idString, z.number().int().nonnegative()])
   .transform(String)
 
 export const date = z.iso.date()

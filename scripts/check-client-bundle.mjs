@@ -4,6 +4,10 @@ import { join } from 'node:path'
 const root = '.output/public'
 const signatures = [
   [
+    'server findings engine',
+    /reporting-time-zone-unavailable|low-booking-volume/,
+  ],
+  [
     'server insights provider',
     /LEADLENS_INSIGHTS_PROVIDER|insightsLiveScopeVerified/,
   ],

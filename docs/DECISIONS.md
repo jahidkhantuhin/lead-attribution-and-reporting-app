@@ -38,3 +38,10 @@ The Docker guide describes the current server build. The README and migration no
 - The shared provider checks report permission and client and location membership before it reads report data. The returned context covers the requested pair. Confirm whether clients or locations use identifiers outside letters, digits, underscores, and hyphens, and whether listing metadata guarantees stable pagination.
 - Missing daily values remain null and disable dependent capabilities. The provider rejects mismatched client, location, or reporting periods. Verify the live daily KPI field semantics, timezone, freshness, source credit, unique identity, and spend currency before enabling dependent findings.
 - Phase 2 adds no insights HTTP routes. Phase 3 will connect the provider to the authenticated findings route.
+
+## Phase 3 findings decisions
+
+- `GET /api/insights/findings` checks the caller and requested scope before reading the two periods. The result distinguishes synthetic data and limited observations. See the [metric catalog](metrics.md).
+- The bounded process-local cache retains computed results for one minute and uses the verified principal, scope, filters, catalog version, and a hash of the normalized metrics and freshness. The provider is read again to check access and data freshness before reusing cached findings. HTTP responses are private and uncached.
+- The process-local limit permits 30 requests per verified principal per minute. The synthetic demo shares a seeded principal. Independent replicas have independent limits and caches. A shared store for coordinated limits remains open.
+- A synthetic daily KPI seed for November 8, 2026 produces a deterministic missed-call finding. The existing report shows the same underlying values through its daily evidence link. Connected findings remain limited until the reporting time zone and data contracts are verified.

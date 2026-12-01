@@ -4,6 +4,7 @@ import type {
   LeadDataProvider,
   ProviderResult,
 } from '../../server/insights/domain'
+import { getFindings } from '../../server/insights/findings-service'
 import {
   createConfiguredLeadDataProvider,
   createFixtureProvider,
@@ -164,6 +165,45 @@ describe.each(['fixture', 'live'] as const)(
       expect(JSON.stringify(report.leads)).not.toMatch(
         /@example\.test|caller_number|message|comment|transcript/,
       )
+    })
+
+    it('computes the comparison or returns a limited result through the same service', async () => {
+      const provider = setup()
+      const filters = {
+        ...query,
+        startDate: '2026-11-08',
+        endDate: '2026-11-08',
+      }
+      if (mode === 'live') {
+        mockServer.use(
+          http.get(base + '/clients/1/kpi', ({ request }) => {
+            const day = new URL(request.url).searchParams.get('date_start')
+            return envelope({
+              date: { date_start: day, date_end: day },
+              client: { id: 1 },
+              locations: [{ id: 1 }],
+              summary: [{ ...row, date: day }],
+            })
+          }),
+          http.get(
+            base + '/leads',
+            () => new HttpResponse(null, { status: 503 }),
+          ),
+        )
+      }
+      const context = unwrap(await provider.authenticate(token, filters))
+      const result = unwrap(await getFindings(provider, context, filters))
+      if (mode === 'fixture') {
+        expect(result.findings).toContainEqual(
+          expect.objectContaining({ type: 'missedCalls', delta: 6 }),
+        )
+      } else {
+        expect(result.findings).toEqual([])
+        expect(result.limited).toHaveLength(4)
+        expect(result.limited[0]?.reason).toBe(
+          'reporting-time-zone-unavailable',
+        )
+      }
     })
 
     it('rejects another location, another client, and an unverified context', async () => {
