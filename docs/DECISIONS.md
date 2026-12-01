@@ -1,0 +1,22 @@
+# LeadLens AI decisions
+
+The proposed boundary, security model, metric semantics, and deployment changes are recorded in [ADR 0001](adr/0001-leadlens-architecture.md). Phase 0 leaves application code and dependencies unchanged.
+
+## Phase 0 baseline
+
+On Node 26.13.1, the clean npm install, pre-push gate, coverage thresholds, static generation, and Chromium suite passed locally. Vitest passed 94 unit and 15 Nuxt integration tests. Chromium passed five showcase tests using synthetic data. Hosted CI and live integrations remain unverified.
+
+## Unverified assumptions
+
+- Whether the existing upstream can verify a server-forwarded credential, how cookies and CSRF work through a same-origin Nitro route, and whether bearer authentication is supported for each required endpoint.
+- Whether the user response and authorized listings enumerate complete client and location scope. The browser's current capability strings do not establish object-level access.
+- Which observed report fields are guaranteed, nullable, paginated or cached. Confirm timestamp and time-zone semantics, date inclusivity, data freshness, source IDs, and error shapes.
+- Whether stable lead IDs support cross-source dedupe, outcomes identify eligible leads and bookings, attribution windows are documented, and costs include comparable currencies and periods.
+- Whether platform limits support shared caching and rate limits, and which connected integrations can be exercised safely in staging.
+
+## Open questions
+
+- Choose Inbox storage and the production runtime. The ADR recommends PostgreSQL for production with a disposable in-memory showcase.
+- Confirm the authoritative definition of booking eligibility, the reporting zone per client, and the live authorization source before enabling dependent capabilities.
+- Anthropic is the initial provider behind the server-only LLM interface. Select the model and justify the SDK and validation dependencies in the phase that adds them. Configure the model server-side and verify the chosen ID against provider documentation at that point.
+- Triage the baseline npm audit before adopting the server runtime. The clean install on Node 26.13.1 reported 13 moderate entries and one critical entry for `cross-spawn`. npm reports a fix is available. Review the lockfile changes in a separate dependency update. [GitHub advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
