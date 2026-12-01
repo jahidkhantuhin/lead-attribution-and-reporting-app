@@ -3,6 +3,10 @@ import { join } from 'node:path'
 
 const root = '.output/public'
 const signatures = [
+  [
+    'server insights provider',
+    /LEADLENS_INSIGHTS_PROVIDER|insightsLiveScopeVerified/,
+  ],
   ['private runtime marker', /LEADLENS_PRIVATE_RUNTIME/],
   [
     'private runtime setting',

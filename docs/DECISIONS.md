@@ -30,3 +30,11 @@ On Node 26.13.1, the clean npm install, pre-push gate, coverage thresholds, stat
 5. Verify the server can start in the expected mode and that coverage, browser tests, and the bundle scan pass before promoting an artifact. The Windows baseline does not verify a particular hosting provider or live API.
 
 The Docker guide describes the current server build. The README and migration notes still include the historical static build instructions. The README overhaul is scheduled for Phase 8.
+
+## Phase 2 data-provider decisions
+
+- Set private `NUXT_INSIGHTS_DATA_MODE` to `auto` to follow the deployment mode. An explicit `fixture` or `live` must match that mode. A conflict prevents startup.
+- Connected insights remain unavailable unless private `NUXT_INSIGHTS_LIVE_SCOPE_VERIFIED=true` is set after checking upstream permissions in staging. Confirm that `/user?noswal` verifies a forwarded bearer token and that `/clients` and `/clients/:id/locations` are scoped to that principal. The current browser session and cookie flow still work as before. Forwarding cookies or obtaining a connected bearer credential from the browser remains open.
+- The shared provider checks report permission and client and location membership before it reads report data. The returned context covers the requested pair. Confirm whether clients or locations use identifiers outside letters, digits, underscores, and hyphens, and whether listing metadata guarantees stable pagination.
+- Missing daily values remain null and disable dependent capabilities. The provider rejects mismatched client, location, or reporting periods. Verify the live daily KPI field semantics, timezone, freshness, source credit, unique identity, and spend currency before enabling dependent findings.
+- Phase 2 adds no insights HTTP routes. Phase 3 will connect the provider to the authenticated findings route.

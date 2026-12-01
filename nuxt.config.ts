@@ -42,6 +42,8 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    insightsDataMode: 'auto',
+    insightsLiveScopeVerified: false,
     aiEnabled: false,
     llmProvider: 'anthropic',
     llmModel: '',

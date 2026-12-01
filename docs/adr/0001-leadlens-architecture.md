@@ -56,3 +56,11 @@ Recommend PostgreSQL for production if the host or replication plan is uncertain
 The future production build uses `nuxt build` and runs `node .output/server/index.mjs` on Node, or uses the chosen Nitro serverless preset. Keep client rendering. The static-only Nginx image cannot execute Nitro handlers. Replace it with a server runtime or proxy to one. Update Compose, health probes, start commands, CI and Playwright hosting. Inject secrets at runtime into private config. Verify cookies, origin behavior, TLS, proxy headers and readiness before rolling out connected mode.
 
 Keep calculations in code and constrain Ask to the metric catalog. Reject free-form queries, browser-side model credentials, browser-supplied authorization, silent fixture fallback, and raw transcript input. Keep static-only deployment as the current baseline until the server foundation is verified.
+
+## Phase 2 provider implementation
+
+The provider verifies the session and requested membership using the existing user, client listing, and client location listing endpoints. Each resulting context is bound to the provider instance and the verified client and location. The report reader maps the existing daily KPI and attribution envelopes. The two transports share the mapper and permission checks, and neither transport falls back to the other.
+
+Zod 4.6.7 is the only Phase 2 dependency. It is MIT-licensed and was already present at the same version in the lockfile. The npm registry reported it as the stable release during implementation. Schemas validate untrusted API envelopes and strip fields the normalized types do not use. TypeScript's static types cannot validate remote response bodies. Keep schema imports server-side and test their contracts with both transports.
+
+The normalized period uses inclusive report dates because the current endpoints accept calendar dates. Lead event timestamps are converted to UTC only when the source provides an offset. The fixture calendar uses UTC. Connected reporting time zones, currency, and cross-source lead identity remain unavailable. A complete series with explicit zeroes is distinct from missing, malformed, or partial observations.

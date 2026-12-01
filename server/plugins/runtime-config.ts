@@ -1,7 +1,10 @@
+import { resolveProviderMode } from '../insights/providers'
+
 export default defineNitroPlugin(() => {
   const config = useRuntimeConfig()
   if (typeof config.public.showcaseMode !== 'boolean')
     throw new Error('NUXT_PUBLIC_SHOWCASE_MODE must be true or false.')
+  resolveProviderMode(config)
 
   if (!config.public.showcaseMode) {
     const url =
