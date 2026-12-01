@@ -64,3 +64,7 @@ The provider verifies the session and requested membership using the existing us
 Zod 4.6.7 is the only Phase 2 dependency. It is MIT-licensed and was already present at the same version in the lockfile. The npm registry reported it as the stable release during implementation. Schemas validate untrusted API envelopes and strip fields the normalized types do not use. TypeScript's static types cannot validate remote response bodies. Keep schema imports server-side and test their contracts with both transports.
 
 The normalized period uses inclusive report dates because the current endpoints accept calendar dates. Lead event timestamps are converted to UTC only when the source provides an offset. The fixture calendar uses UTC. Connected reporting time zones, currency, and cross-source lead identity remain unavailable. A complete series with explicit zeroes is distinct from missing, malformed, or partial observations.
+
+## Phase 4 narration adapter
+
+The server uses the official Anthropic TypeScript SDK, pinned to the npm registry's stable version 1.16.0 and licensed under Apache-2.0. It is a direct dependency for the vendor's typed Messages API, structured response format, and error handling. The local `LlmClient` port isolates the SDK from the brief service and makes a fake usable in tests. Zod validates the returned choices independently of the SDK. The browser never imports either the adapter or the model configuration. See [Phase 4 decisions](../DECISIONS.md#phase-4-performance-brief).

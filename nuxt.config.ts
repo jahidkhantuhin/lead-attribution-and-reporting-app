@@ -47,6 +47,8 @@ export default defineNuxtConfig({
     aiEnabled: false,
     llmProvider: 'anthropic',
     llmModel: '',
+    llmDailyBudgetMicros: 0,
+    llmAttemptCeilingMicros: 0,
     llmApiKey: '',
     public: {
       showcaseMode,

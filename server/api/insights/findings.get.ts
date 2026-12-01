@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { createAnthropicBrief } from '../../insights/anthropic-brief'
 import type { ProviderFailure } from '../../insights/domain'
 import {
   allowFindingsRequest,
@@ -9,6 +10,7 @@ import {
   resolveProviderMode,
 } from '../../insights/providers'
 import { date, idString } from '../../insights/schemas'
+import { buildPerformanceBrief } from '../../insights/performance-brief'
 
 // Evidence links use the existing report's positive integer filters.
 const evidenceId = idString.refine(
@@ -20,6 +22,7 @@ const filters = z
     locationId: evidenceId,
     startDate: date,
     endDate: date,
+    view: z.literal('brief').optional(),
   })
   .refine(({ startDate, endDate }) => {
     const duration = Date.parse(endDate) - Date.parse(startDate)
@@ -62,6 +65,24 @@ export default defineLeadLensRoute(async (event) => {
     setResponseHeader(event, 'Retry-After', 60)
     return fail('rate-limit')
   }
-  const result = await getFindings(provider, session.value, query.data)
-  return result.ok ? { data: result.value } : fail(result.reason)
+  const { view, ...period } = query.data
+  const result = await getFindings(provider, session.value, period)
+  if (!result.ok) return fail(result.reason)
+  if (view !== 'brief') return { data: result.value }
+  const brief = await buildPerformanceBrief(result.value, {
+    principal: JSON.stringify([
+      resolveProviderMode(config),
+      session.value.userId,
+    ]),
+    model: config.llmModel,
+    dailyLimit: config.aiEnabled
+      ? Math.floor(
+          config.llmDailyBudgetMicros / 2 / config.llmAttemptCeilingMicros,
+        )
+      : 0,
+    llm: config.aiEnabled
+      ? createAnthropicBrief(config.llmApiKey, config.llmModel)
+      : undefined,
+  })
+  return { data: brief }
 })

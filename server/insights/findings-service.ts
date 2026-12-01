@@ -62,6 +62,7 @@ export async function getFindings(
   const key = createHash('sha256')
     .update(
       JSON.stringify([
+        'leadlens.findings.cache',
         metricVersion,
         current.value.synthetic,
         context.userId,

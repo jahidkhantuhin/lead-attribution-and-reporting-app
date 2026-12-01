@@ -108,6 +108,12 @@ onMounted(async () => {
 <template>
   <v-row density="compact" class="workspace-dashboard">
     <v-col v-if="canReport" cols="12">
+      <ReportsPerformanceBrief
+        :start-date="dates.date_start"
+        :end-date="dates.date_end"
+      />
+    </v-col>
+    <v-col v-if="canReport" cols="12">
       <section class="workspace-overview" aria-label="Lead activity summary">
         <div class="workspace-overview-heading">
           <h2>Lead activity</h2>

@@ -37,4 +37,14 @@ export default defineNitroPlugin(() => {
       'LEADLENS_PRIVATE_RUNTIME: enabled AI requires a provider, model, and API key.',
     )
   }
+  if (
+    config.aiEnabled &&
+    [config.llmDailyBudgetMicros, config.llmAttemptCeilingMicros].some(
+      (value) => !Number.isSafeInteger(value) || value <= 0,
+    )
+  ) {
+    throw new Error(
+      'LEADLENS_PRIVATE_RUNTIME: enabled AI requires positive cost ceilings in USD millionths.',
+    )
+  }
 })

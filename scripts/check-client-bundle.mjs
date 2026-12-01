@@ -5,7 +5,7 @@ const root = '.output/public'
 const signatures = [
   [
     'server findings engine',
-    /reporting-time-zone-unavailable|low-booking-volume/,
+    /leadlens\.findings\.cache|LEADLENS_BRIEF_INPUT_LIMIT/,
   ],
   [
     'server insights provider',
@@ -14,7 +14,7 @@ const signatures = [
   ['private runtime marker', /LEADLENS_PRIVATE_RUNTIME/],
   [
     'private runtime setting',
-    /NUXT_LLM_API_KEY|NUXT_LLM_MODEL|NUXT_AI_ENABLED|\bllmApiKey\b/,
+    /NUXT_LLM_API_KEY|NUXT_LLM_MODEL|NUXT_AI_ENABLED|\bllmApiKey\b|llmDailyBudgetMicros|llmAttemptCeilingMicros/,
   ],
   ['server route logger', /leadlens\.route_error/],
   ['server LLM SDK', /@anthropic-ai\/sdk/],
