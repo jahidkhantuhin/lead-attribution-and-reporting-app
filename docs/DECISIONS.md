@@ -20,3 +20,13 @@ On Node 26.13.1, the clean npm install, pre-push gate, coverage thresholds, stat
 - Confirm the authoritative definition of booking eligibility, the reporting zone per client, and the live authorization source before enabling dependent capabilities.
 - Anthropic is the initial provider behind the server-only LLM interface. Select the model and justify the SDK and validation dependencies in the phase that adds them. Configure the model server-side and verify the chosen ID against provider documentation at that point.
 - Triage the baseline npm audit before adopting the server runtime. The clean install on Node 26.13.1 reported 13 moderate entries and one critical entry for `cross-spawn`. npm reports a fix is available. Review the lockfile changes in a separate dependency update. [GitHub advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
+## Deployment checklist
+
+1. Select a Node 26.13.1 runtime for the Nitro Node build. Configure the host to run `npm ci --include=dev --include=optional`, `npm run build`, and `npm run check:client-bundle` at build time. Run `npm start` on the host or deploy the Node production container. Preserve the full `.output/` directory. A static-only hosting configuration must be replaced for server routes.
+2. Set `NITRO_HOST` and the host-assigned `NITRO_PORT` as needed. Use `GET /healthz` for the health probe. Check an application deep link and a missing hashed asset after switching traffic. Confirm the host applies HTTPS and forwards any needed proxy headers.
+3. Keep the default showcase setting for the public demo. For a connected deployment, set `NUXT_PUBLIC_SHOWCASE_MODE=false` and `NUXT_PUBLIC_API_BASE_URL` at runtime. Use a public, browser-reachable HTTP(S) URL without credentials, query strings, or fragments. Configure the external API's origin, cookies, and CSRF behavior outside this repository.
+4. Leave `NUXT_AI_ENABLED=false` during the server foundation rollout. Future AI configuration uses private `NUXT_LLM_PROVIDER`, `NUXT_LLM_MODEL`, and `NUXT_LLM_API_KEY` runtime settings. Supply the key through the host's secret store. Keep public and private settings separate.
+5. Verify the server can start in the expected mode and that coverage, browser tests, and the bundle scan pass before promoting an artifact. The Windows baseline does not verify a particular hosting provider or live API.
+
+The Docker guide describes the current server build. The README and migration notes still include the historical static build instructions. The README overhaul is scheduled for Phase 8.

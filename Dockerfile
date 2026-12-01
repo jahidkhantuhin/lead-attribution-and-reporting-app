@@ -20,15 +20,12 @@ COPY --chown=node:node . .
 EXPOSE 3000
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "3000"]
 
-# Public mode and API settings are baked into the generated static files.
 FROM deps AS build
 COPY --chown=node:node . .
-ARG SHOWCASE_MODE=true
-ARG BASE_URL_PRODUCTION=
-RUN npm run generate
+RUN npm run build && npm run check:client-bundle
 
-# Serve only the generated site. A future server build would use a Node runtime here.
-FROM ghcr.io/nginx/nginx-unprivileged:1.31.8-alpine AS prod
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/.output/public/ /srv/leadlens/
+FROM base AS prod
+COPY --chown=node:node --from=build /app/.output/ ./.output/
+ENV NODE_ENV=production NITRO_HOST=0.0.0.0 NITRO_PORT=8080
 EXPOSE 8080
+CMD ["node", ".output/server/index.mjs"]

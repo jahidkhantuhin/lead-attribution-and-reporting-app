@@ -15,7 +15,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'npm run generate -- --dotenv .env.example && vite preview --outDir .output/public --host 127.0.0.1 --port 4173 --strictPort',
+      'npm run build -- --dotenv .env.example && node .output/server/index.mjs',
     timeout: 120_000,
     env: {
       SHOWCASE_MODE: 'true',
@@ -25,8 +25,11 @@ export default defineConfig({
       NUXT_PUBLIC_SHOWCASE_MODE: 'true',
       NUXT_PUBLIC_API_BASE_URL: 'https://showcase.example.test',
       NUXT_PUBLIC_RECORDING_PLAYER: '',
+      NUXT_AI_ENABLED: 'false',
+      NITRO_HOST: '127.0.0.1',
+      NITRO_PORT: '4173',
     },
-    url: baseURL,
+    url: baseURL + '/healthz',
     reuseExistingServer: false,
   },
 })
