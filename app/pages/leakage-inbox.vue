@@ -216,7 +216,7 @@ async function submit(body?: object) {
                 : 'Unassigned'
           }}</span>
         </div>
-        <NuxtLink :to="item.evidence">View evidence</NuxtLink>
+        <ReportsEvidenceActions :current="item.evidence" />
         <ul v-if="item.notes.length" class="ml-4 mt-2">
           <li v-for="(note, index) in item.notes" :key="index">
             {{ notes[note.kind] }}

@@ -194,9 +194,11 @@ async function ask() {
           </tr>
         </tbody>
       </v-table>
-      <NuxtLink v-if="result.evidence" :to="result.evidence"
-        >View KPI report</NuxtLink
-      >
+      <ReportsEvidenceActions
+        v-if="result.evidence"
+        :current="result.evidence"
+        current-label="View KPI report"
+      />
     </v-card>
   </div>
 </template>

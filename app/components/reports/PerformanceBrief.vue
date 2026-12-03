@@ -192,14 +192,10 @@ async function generate() {
               {{ entry.possibleExplanation }}
             </p>
             <p><strong>What to inspect next</strong> {{ entry.nextStep }}</p>
-            <div class="d-flex flex-wrap ga-3">
-              <NuxtLink :to="entry.evidence.current.href"
-                >View evidence</NuxtLink
-              >
-              <NuxtLink :to="entry.evidence.previous.href"
-                >View previous period</NuxtLink
-              >
-            </div>
+            <ReportsEvidenceActions
+              :current="entry.evidence.current.href"
+              :previous="entry.evidence.previous.href"
+            />
           </div>
           <div v-if="result.limited.length" class="mt-3">
             <h3 class="text-subtitle-1 font-weight-bold">Limited data</h3>
