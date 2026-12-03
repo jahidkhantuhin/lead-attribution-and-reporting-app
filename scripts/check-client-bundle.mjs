@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 const root = '.output/public'
 const signatures = [
+  ['server Ask tool', /LEADLENS_ASK_TOOL/],
   [
     'server Inbox storage',
     /leadlens_leakage_inbox|inboxMongoUri|inboxMongoDatabase|mongodb(?:\+srv)?:\/\//,

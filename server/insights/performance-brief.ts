@@ -70,7 +70,11 @@ const usage = {
   users: new Map<string, { minute: number; count: number }>(),
 }
 
-function reserve(principal: string, now: number, dailyLimit: number) {
+export function reserveModelSelection(
+  principal: string,
+  now: number,
+  dailyLimit: number,
+) {
   const day = Math.floor(now / 86_400_000)
   const minute = Math.floor(now / 60_000)
   if (usage.day !== day) {
@@ -150,7 +154,13 @@ export async function buildPerformanceBrief(
       ),
       'assisted',
     )
-  if (!reserve(options.principal, now, options.dailyLimit ?? dailySelections))
+  if (
+    !reserveModelSelection(
+      options.principal,
+      now,
+      options.dailyLimit ?? dailySelections,
+    )
+  )
     return brief()
   try {
     const output = focusSchema.safeParse(await options.llm.selectFocus(input))

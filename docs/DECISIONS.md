@@ -61,3 +61,9 @@ The Docker guide describes the current server build. The README and migration no
 - The Inbox derives items from missed calls, unscored calls, and booking-rate findings. Collecting the same finding preserves the existing item and its review history. The queue exposes the first 100 prioritized items for the verified client and location. Updates use the expected revision to detect concurrent edits.
 - Assignment is self-claim until an upstream directory can verify assignee membership. Owners can move an item from open to in progress to resolved and reopen it. Notes are predefined review actions so the Inbox does not copy personal data or free-text lead details.
 - The lockfile audit now reports a high-severity `tar` entry in addition to the earlier findings. The `tar` version did not change with the MongoDB driver. Review audit remediation separately.
+
+## Phase 6 Ask LeadLens
+
+- `/search` uses a fixed question grammar for the four existing catalog metrics. The client, location, and dates come from explicit controls and are verified on the server. Unsupported or ambiguous input receives a prompt to choose a supported metric.
+- Optional Anthropic tool selection receives an approved catalog phrase only. The server validates the tool result against that phrase. User text, filters, account identifiers and period details stay in LeadLens. AI-off and rejected tool output use deterministic selection. Ask shares the Performance Brief's model budget.
+- The answer includes current and prior matching dates, values, freshness, and a KPI link. Missing capabilities, unknown reporting time zones, and insufficient booking outcomes produce limited data. Live backend and hosted AI behavior remain unverified.

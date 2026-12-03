@@ -4,6 +4,7 @@ import type {
   LeadDataProvider,
   ProviderResult,
 } from '../../server/insights/domain'
+import { answerMetric } from '../../server/insights/ask'
 import { getFindings } from '../../server/insights/findings-service'
 import { collectInbox, createMemoryInbox } from '../../server/insights/inbox'
 import {
@@ -194,6 +195,20 @@ describe.each(['fixture', 'live'] as const)(
       }
       const context = unwrap(await provider.authenticate(token, filters))
       const result = unwrap(await getFindings(provider, context, filters))
+      const answer = unwrap(
+        await answerMetric(provider, context, filters, 'missedCalls'),
+      )
+      expect(answer.rows.map(({ value }) => value)).toEqual(
+        mode === 'fixture' ? [9, 3] : [null, null],
+      )
+      expect(
+        await answerMetric(
+          provider,
+          context,
+          { ...filters, locationId: '4' },
+          'missedCalls',
+        ),
+      ).toEqual({ ok: false, reason: 'forbidden' })
       const repository = createMemoryInbox()
       await collectInbox(repository, result.findings, '2026-11-09T00:00:00Z')
       const items = await repository.list({
