@@ -42,6 +42,8 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    inboxMongoUri: '',
+    inboxMongoDatabase: '',
     insightsDataMode: 'auto',
     insightsLiveScopeVerified: false,
     aiEnabled: false,

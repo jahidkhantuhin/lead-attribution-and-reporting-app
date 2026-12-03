@@ -68,3 +68,7 @@ The normalized period uses inclusive report dates because the current endpoints 
 ## Phase 4 narration adapter
 
 The server uses the official Anthropic TypeScript SDK, pinned to the npm registry's stable version 1.16.0 and licensed under Apache-2.0. It is a direct dependency for the vendor's typed Messages API, structured response format, and error handling. The local `LlmClient` port isolates the SDK from the brief service and makes a fake usable in tests. Zod validates the returned choices independently of the SDK. The browser never imports either the adapter or the model configuration. See [Phase 4 decisions](../DECISIONS.md#phase-4-performance-brief).
+
+## Phase 5 Inbox storage decision
+
+The owner selected MongoDB for connected persistence and memory for the showcase. The official Node.js MongoDB driver, pinned to stable version 7.9.1 and licensed under Apache-2.0, supplies connection pooling, BSON handling, and atomic conditional writes. Node has no built-in MongoDB transport. Scope and workflow logic stay behind the same repository interface in both modes. See [Phase 5 decisions](../DECISIONS.md#phase-5-leakage-inbox).

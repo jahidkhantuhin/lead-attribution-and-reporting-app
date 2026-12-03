@@ -42,6 +42,12 @@ const displayName = computed(() => {
 })
 const directories = [
   {
+    title: 'Leakage Inbox',
+    to: '/leakage-inbox',
+    icon: 'mdi-inbox-outline',
+    scope: 'view reports',
+  },
+  {
     title: pageNames.clients,
     to: '/client-records',
     icon: 'mdi-earth',

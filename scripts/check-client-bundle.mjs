@@ -4,6 +4,10 @@ import { join } from 'node:path'
 const root = '.output/public'
 const signatures = [
   [
+    'server Inbox storage',
+    /leadlens_leakage_inbox|inboxMongoUri|inboxMongoDatabase|mongodb(?:\+srv)?:\/\//,
+  ],
+  [
     'server findings engine',
     /leadlens\.findings\.cache|LEADLENS_BRIEF_INPUT_LIMIT/,
   ],

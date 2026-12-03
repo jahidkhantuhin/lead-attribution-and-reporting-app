@@ -5,6 +5,7 @@ import type {
   ProviderResult,
 } from '../../server/insights/domain'
 import { getFindings } from '../../server/insights/findings-service'
+import { collectInbox, createMemoryInbox } from '../../server/insights/inbox'
 import {
   createConfiguredLeadDataProvider,
   createFixtureProvider,
@@ -193,12 +194,22 @@ describe.each(['fixture', 'live'] as const)(
       }
       const context = unwrap(await provider.authenticate(token, filters))
       const result = unwrap(await getFindings(provider, context, filters))
+      const repository = createMemoryInbox()
+      await collectInbox(repository, result.findings, '2026-11-09T00:00:00Z')
+      const items = await repository.list({
+        clientId: filters.clientId,
+        locationId: filters.locationId,
+      })
       if (mode === 'fixture') {
         expect(result.findings).toContainEqual(
           expect.objectContaining({ type: 'missedCalls', delta: 6 }),
         )
+        expect(items).toContainEqual(
+          expect.objectContaining({ topic: 'missedCalls', status: 'open' }),
+        )
       } else {
         expect(result.findings).toEqual([])
+        expect(items).toEqual([])
         expect(result.limited).toHaveLength(4)
         expect(result.limited[0]?.reason).toBe(
           'reporting-time-zone-unavailable',
