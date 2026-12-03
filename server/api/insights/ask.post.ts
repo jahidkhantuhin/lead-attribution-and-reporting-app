@@ -29,14 +29,21 @@ export default defineLeadLensRoute(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   const fail = (status: number, code: string) => {
     setResponseStatus(event, status)
-    return { error: { code, requestId: event.context.requestId } }
+    return {
+      error: {
+        code,
+        message: 'Unable to answer this question with the supplied selection.',
+        requestId: event.context.requestId,
+      },
+    }
   }
-  if (
-    getRequestHeader(event, 'content-type')?.split(';')[0] !==
-    'application/json'
-  )
-    return fail(400, 'invalid-input')
-  const input = schema.safeParse(await readBody(event).catch(() => null))
+  const body = await readInsightsBody(event)
+  if (!body.ok)
+    return fail(
+      body.status,
+      body.status === 413 ? 'body-too-large' : 'invalid-input',
+    )
+  const input = schema.safeParse(body.body)
   if (!input.success) return fail(400, 'invalid-input')
   const config = useRuntimeConfig(event)
   const provider = createConfiguredLeadDataProvider(config)

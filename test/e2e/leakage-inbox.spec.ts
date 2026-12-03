@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures'
 
 test('opens the Leakage Inbox with scope controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/leakage-inbox')
   await expect(
     page.getByRole('heading', { name: 'Leakage Inbox', exact: true }),

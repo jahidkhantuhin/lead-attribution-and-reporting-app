@@ -67,3 +67,10 @@ The Docker guide describes the current server build. The README and migration no
 - `/search` uses a fixed question grammar for the four existing catalog metrics. The client, location, and dates come from explicit controls and are verified on the server. Unsupported or ambiguous input receives a prompt to choose a supported metric.
 - Optional Anthropic tool selection receives an approved catalog phrase only. The server validates the tool result against that phrase. User text, filters, account identifiers and period details stay in LeadLens. AI-off and rejected tool output use deterministic selection. Ask shares the Performance Brief's model budget.
 - The answer includes current and prior matching dates, values, freshness, and a KPI link. Missing capabilities, unknown reporting time zones, and insufficient booking outcomes produce limited data. Live backend and hosted AI behavior remain unverified.
+
+## Phase 7 hardening
+
+- Insights endpoints reject cross-origin browser access and omit CORS allow headers. The trusted reverse proxy must preserve the public Host header and terminate HTTPS. Proxy-level rate limits and request limits remain important because application quotas apply after identity verification and are local to each process.
+- Ask and Inbox accept JSON bodies up to 4 KiB. Invalid input is rejected before calling upstream services. API responses are private and uncached, and unexpected errors log a request ID rather than the request or exception contents.
+- See the current [architecture](architecture.md), [AI data policy](ai-safety.md), and [go-live checklist](GO-LIVE.md). Tests cover synthetic fixtures and mocked HTTP. The live bearer flow, connected data semantics, production MongoDB, and hosted model behavior require staging verification.
+- The lockfile audit still reports one critical `cross-spawn` entry, one high `tar` entry, and 13 moderate entries. Dependency versions were unchanged in this phase. The release review still needs to address these entries.

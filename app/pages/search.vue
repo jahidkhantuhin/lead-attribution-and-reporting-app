@@ -159,7 +159,10 @@ async function ask() {
         >
       </form>
     </v-card>
-    <p v-if="busy" role="status">Working on your request…</p>
+    <div role="status">
+      <p v-if="busy">Working on your request…</p>
+      <p v-else-if="result && !error" class="d-sr-only">Answer ready.</p>
+    </div>
     <v-alert v-if="error" type="error">{{ error }}</v-alert>
     <v-card v-if="result" flat class="pa-4" aria-live="polite">
       <h2 class="text-h6">Answer</h2>

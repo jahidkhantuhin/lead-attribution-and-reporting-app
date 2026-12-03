@@ -166,7 +166,12 @@ async function submit(body?: object) {
           >Find leakage</v-btn
         >
       </div>
-      <p v-if="busy" role="status" class="mt-2">Updating Inbox…</p>
+      <div role="status">
+        <p v-if="busy" class="mt-2">Updating Inbox…</p>
+        <p v-else-if="result" class="mt-2">
+          {{ visible.length }} queue items shown.
+        </p>
+      </div>
       <v-alert v-if="error" type="error" variant="tonal" class="mt-2">{{
         error
       }}</v-alert>

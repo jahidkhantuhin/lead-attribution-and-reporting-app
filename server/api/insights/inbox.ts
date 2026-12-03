@@ -58,12 +58,12 @@ export default defineLeadLensRoute(async (event) => {
   }
   let command: z.infer<typeof commands> | undefined
   if (method === 'POST') {
-    if (
-      getRequestHeader(event, 'content-type')?.split(';')[0] !==
-      'application/json'
-    )
-      return badInput()
-    const parsed = commands.safeParse(await readBody(event).catch(() => null))
+    const body = await readInsightsBody(event)
+    if (!body.ok)
+      return body.status === 413
+        ? fail(413, 'body-too-large', 'The Inbox request is too large.')
+        : badInput()
+    const parsed = commands.safeParse(body.body)
     if (!parsed.success) return badInput()
     command = parsed.data
     if (command.action === 'collect') {

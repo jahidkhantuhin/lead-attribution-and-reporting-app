@@ -28,7 +28,10 @@ const signatures = [
     /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|\bsk-ant-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bAKIA[A-Z0-9]{16}/,
   ],
 ]
-const privateValues = [process.env.NUXT_LLM_API_KEY].filter(Boolean)
+const privateValues = [
+  process.env.NUXT_LLM_API_KEY,
+  process.env.NUXT_INBOX_MONGO_URI,
+].filter(Boolean)
 let scripts = 0
 const violations = []
 
