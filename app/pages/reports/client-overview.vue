@@ -351,7 +351,12 @@ onMounted(async () => {
         ><v-skeleton-loader
           type="table-heading, table-row-divider, table-row-divider" /></v-card-text
     ></v-card>
-    <v-card v-else-if="response" flat>
+    <ReportsPerformanceBrief
+      v-if="response && !loading"
+      :start-date="applied.comparing ? undefined : applied.dates[0]"
+      :end-date="applied.comparing ? undefined : applied.dates[1]"
+    />
+    <v-card v-if="!loading && response" flat>
       <header class="report-result-heading">
         <div>
           <h2>{{ tableTitle }}</h2>
@@ -448,7 +453,7 @@ onMounted(async () => {
         </v-data-table>
       </div>
     </v-card>
-    <v-card v-else flat
+    <v-card v-if="!loading && !response" flat
       ><v-card-text>{{
         failed
           ? 'Report unavailable. Apply the filters again to retry.'

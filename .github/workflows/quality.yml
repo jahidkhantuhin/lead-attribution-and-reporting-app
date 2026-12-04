@@ -21,10 +21,10 @@ jobs:
         run: sh .githooks/pre-push
       - name: Run unit and Nuxt runtime tests with coverage
         run: npm run test:coverage -- --no-file-parallelism
-      - name: Generate static showcase
-        env:
-          SHOWCASE_MODE: 'true'
-        run: npm run generate
+      - name: Build Nitro showcase
+        run: npm run build -- --dotenv .env.example
+      - name: Check public bundles for server code and secrets
+        run: npm run check:client-bundle
 
   e2e:
     runs-on: ubuntu-latest

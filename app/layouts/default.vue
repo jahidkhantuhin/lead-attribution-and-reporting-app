@@ -42,6 +42,12 @@ const displayName = computed(() => {
 })
 const directories = [
   {
+    title: 'Leakage Inbox',
+    to: '/leakage-inbox',
+    icon: 'mdi-inbox-outline',
+    scope: 'view reports',
+  },
+  {
     title: pageNames.clients,
     to: '/client-records',
     icon: 'mdi-earth',
@@ -96,7 +102,7 @@ const navigation = computed(() =>
 const quickLinks = [
   { title: 'Dashboard', to: '/', icon: 'mdi-monitor-dashboard' },
   { title: 'Reports', to: '/reports', icon: 'mdi-graph' },
-  { title: 'Search', to: '/search', icon: 'mdi-magnify' },
+  { title: 'Ask LeadLens', to: '/search', icon: 'mdi-magnify' },
 ]
 
 async function setDarkMode(enabled: boolean | null) {

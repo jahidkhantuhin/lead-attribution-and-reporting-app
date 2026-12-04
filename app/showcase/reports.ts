@@ -5,9 +5,9 @@ const range = (query: Record<string, unknown>) => ({
   date_end: String(query.date_end || date()),
 })
 
-function series(
+function series<T extends object>(
   query: Record<string, unknown>,
-  summary: (index: number) => object,
+  summary: (index: number) => T,
 ) {
   const { date_start, date_end } = range(query)
   const start = Date.parse(date_start)
@@ -112,7 +112,17 @@ export function kpi(
     locations,
     summary:
       query.type === 'daily'
-        ? rows.map((row) => ({ date: row.date, ...row.summary }))
+        ? rows.map(({ date, summary }) => ({
+            date,
+            ...summary,
+            // Keep the demo finding and the daily KPI evidence on the same seed.
+            ...(date === '2026-11-08'
+              ? {
+                  total_booked: summary.total_booked - 6,
+                  total_missed: summary.total_missed + 6,
+                }
+              : {}),
+          }))
         : monthly,
   }
 }
