@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createAnthropicBrief } from '../../insights/anthropic-brief'
+import { createGemini } from '../../insights/gemini'
 import type { ProviderFailure } from '../../insights/domain'
 import {
   allowFindingsRequest,
@@ -74,14 +75,16 @@ export default defineLeadLensRoute(async (event) => {
       resolveProviderMode(config),
       session.value.userId,
     ]),
-    model: config.llmModel,
+    model: config.llmProvider + ':' + config.llmModel,
     dailyLimit: config.aiEnabled
       ? Math.floor(
           config.llmDailyBudgetMicros / 2 / config.llmAttemptCeilingMicros,
         )
       : 0,
     llm: config.aiEnabled
-      ? createAnthropicBrief(config.llmApiKey, config.llmModel)
+      ? config.llmProvider === 'gemini'
+        ? createGemini(config.llmApiKey, config.llmModel).brief
+        : createAnthropicBrief(config.llmApiKey, config.llmModel)
       : undefined,
   })
   return { data: brief }

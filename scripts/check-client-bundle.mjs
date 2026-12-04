@@ -22,7 +22,10 @@ const signatures = [
     /NUXT_LLM_API_KEY|NUXT_LLM_MODEL|NUXT_AI_ENABLED|\bllmApiKey\b|llmDailyBudgetMicros|llmAttemptCeilingMicros/,
   ],
   ['server route logger', /leadlens\.route_error/],
-  ['server LLM SDK', /@anthropic-ai\/sdk/],
+  [
+    'server LLM SDK',
+    /@anthropic-ai\/sdk|@google\/genai|LEADLENS_GEMINI_(?:ASK|BRIEF)/,
+  ],
   [
     'credential pattern',
     /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|\bsk-ant-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bAKIA[A-Z0-9]{16}/,

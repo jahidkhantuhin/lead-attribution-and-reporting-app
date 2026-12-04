@@ -27,7 +27,7 @@ export default defineNitroPlugin(() => {
     throw new Error('NUXT_AI_ENABLED must be true or false.')
   if (
     config.aiEnabled &&
-    (config.llmProvider !== 'anthropic' ||
+    (!['anthropic', 'gemini'].includes(config.llmProvider) ||
       typeof config.llmModel !== 'string' ||
       !config.llmModel.trim() ||
       typeof config.llmApiKey !== 'string' ||

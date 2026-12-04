@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createAnthropicAsk } from '../../insights/anthropic-ask'
+import { createGemini } from '../../insights/gemini'
 import { answerMetric, selectMetric } from '../../insights/ask'
 import { allowFindingsRequest } from '../../insights/findings-service'
 import { reserveModelSelection } from '../../insights/performance-brief'
@@ -83,9 +84,11 @@ export default defineLeadLensRoute(async (event) => {
             )
           )
             return null
-          return createAnthropicAsk(config.llmApiKey, config.llmModel).select(
-            phrase,
-          )
+          const adapter =
+            config.llmProvider === 'gemini'
+              ? createGemini(config.llmApiKey, config.llmModel).ask
+              : createAnthropicAsk(config.llmApiKey, config.llmModel)
+          return adapter.select(phrase)
         },
       }
     : undefined

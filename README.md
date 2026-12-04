@@ -20,14 +20,14 @@ The overview follows the dashboard, reports, and record workflows. The [full-pag
 
 ## Tech stack
 
-| Area               | Technologies                                                 |
-| ------------------ | ------------------------------------------------------------ |
-| Frontend           | Nuxt 4, Vue 3.5, TypeScript 6, Vuetify 4, Pinia              |
-| Data and charts    | Axios, ApexCharts                                            |
-| Connected backend  | External API using Laravel Sanctum                           |
-| Showcase and build | Synthetic fixtures, Vite, Nuxt Nitro on Node.js              |
-| Insights           | Zod, optional Anthropic SDK, MongoDB for the connected Inbox |
-| Code quality       | ESLint, Stylelint, Prettier, Vitest, Playwright              |
+| Area               | Technologies                                                                    |
+| ------------------ | ------------------------------------------------------------------------------- |
+| Frontend           | Nuxt 4, Vue 3.5, TypeScript 6, Vuetify 4, Pinia                                 |
+| Data and charts    | Axios, ApexCharts                                                               |
+| Connected backend  | External API using Laravel Sanctum                                              |
+| Showcase and build | Synthetic fixtures, Vite, Nuxt Nitro on Node.js                                 |
+| Insights           | Zod, optional Anthropic and Google Gen AI SDKs, MongoDB for the connected Inbox |
+| Code quality       | ESLint, Stylelint, Prettier, Vitest, Playwright                                 |
 
 ## How it works
 
@@ -62,6 +62,7 @@ The existing Vue and Vuetify pages use shared Axios services and Pinia for repor
 - LeadLens calculates every number and builds evidence links from the verified report scope.
 - AI can reorder Brief findings, choose a review focus, or select an approved metric for Ask. LeadLens validates those choices and falls back to deterministic behavior when needed.
 - Nitro enforces client and location scope. Missing metrics are labeled as limited data. The AI kill switch defaults to off.
+- Hosted AI can use Anthropic or Gemini. See the [private Gemini setup](docs/ai-safety.md#gemini-configuration).
 - The model receives only computed metric values for the Brief or an approved catalog phrase for Ask. Contact data, transcripts, raw questions, account IDs, and dates stay out of the prompt. See the [AI data policy](docs/ai-safety.md).
 
 ## Example from the synthetic showcase
